@@ -70,6 +70,7 @@ export const PlayerSettingsMenu = ({
               as="button"
               className="settings-dropdown-item"
               onClick={toggleAutoSkip}
+              title="Không ổn định, nên tắt"
             >
               <span>Auto Skip</span>
               {isAutoSkip ? (

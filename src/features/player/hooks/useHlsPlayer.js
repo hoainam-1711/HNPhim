@@ -3,22 +3,31 @@ import Hls from "hls.js";
 import useKeyboardShortcuts from "./useKeyboardShortcuts";
 import useAutoSkip from "./useAutoSkip";
 import { CONTROLS_HIDE_TIMEOUT } from "../utils/playerConstants";
+import { AdFilterPlaylistLoader } from "../utils/hlsPlaylistFilter";
 
 /**
  * useHlsPlayer
  * Quản lý vòng đời luồng phát HLS (hls.js), phần tử video HTML5, các chế độ Fullscreen, PiP,
  * âm lượng, tốc độ phát và cơ chế cleanup an toàn chống memory leak khi unmount hoặc đổi nguồn.
  */
-export const useHlsPlayer = (m3u8Url) => {
+export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
   // 1. REFS
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
   const controlsTimeoutRef = useRef(null);
   const prevVolumeRef = useRef(1);
+  const playPromiseRef = useRef(null);
+  const shouldPlayRef = useRef(false);
+  const onFatalErrorRef = useRef(onFatalError);
+
+  useEffect(() => {
+    onFatalErrorRef.current = onFatalError;
+  }, [onFatalError]);
 
   // 2. STATES
   const [isPlaying, setIsPlaying] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
@@ -33,7 +42,76 @@ export const useHlsPlayer = (m3u8Url) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPiP, setIsPiP] = useState(false);
 
-  // 3. SUB-HOOKS
+  // 3. SAFE PLAY / PAUSE HELPERS (Tránh AbortError: play() interrupted by pause())
+  const safePlay = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    shouldPlayRef.current = true;
+
+    // Nếu đã có một yêu cầu play() đang chờ xử lý, không gọi chồng lên
+    if (playPromiseRef.current) return;
+
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromiseRef.current = playPromise;
+      playPromise
+        .then(() => {
+          if (playPromiseRef.current === playPromise) {
+            playPromiseRef.current = null;
+          }
+          // Nếu người dùng đã yêu cầu tạm dừng trong lúc play() đang chờ resolve
+          if (!shouldPlayRef.current && videoRef.current && !videoRef.current.paused) {
+            videoRef.current.pause();
+          }
+        })
+        .catch((error) => {
+          if (playPromiseRef.current === playPromise) {
+            playPromiseRef.current = null;
+          }
+          // Bỏ qua AbortError khi play() bị ngắt bởi pause()/đổi nguồn
+          if (error.name === "AbortError") {
+            return;
+          }
+          // Trình duyệt chặn autoplay (đặc biệt trên mobile) -> đồng bộ lại UI
+          if (error.name === "NotAllowedError") {
+            shouldPlayRef.current = false;
+            setIsPlaying(false);
+            return;
+          }
+          console.warn("Lỗi phát video:", error);
+        });
+    }
+  }, []);
+
+  const safePause = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    shouldPlayRef.current = false;
+
+    // Nếu play() đang pending, để nhánh .then() của safePlay tự gọi pause() an toàn
+    if (playPromiseRef.current) {
+      return;
+    }
+
+    if (!video.paused) {
+      video.pause();
+    }
+  }, []);
+
+  const togglePlay = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (video.paused || !shouldPlayRef.current) {
+      safePlay();
+    } else {
+      safePause();
+    }
+  }, [safePlay, safePause]);
+
+  // 4. SUB-HOOKS
   // Quản lý tự động tua ở mốc 15 phút
   const { isAutoSkip, toggleAutoSkip } = useAutoSkip(videoRef, m3u8Url);
 
@@ -43,27 +121,69 @@ export const useHlsPlayer = (m3u8Url) => {
     containerRef,
     setVolume,
     setIsMuted,
+    togglePlay,
   });
 
-  // 4. EFFECTS
+  // 5. EFFECTS
   // Khởi tạo & Dọn dẹp HLS instance
   useEffect(() => {
     const video = videoRef.current;
     if (!m3u8Url || !video) return;
 
     let hls = null;
+    let shouldResumeAfterRecovery = false;
+    let pendingRecoverySeek = null;
+    let mediaErrorCount = 0;
+    let lastMediaErrorTime = 0;
+    let networkRetryCount = 0;
+    const MAX_NETWORK_RETRIES = 3;
+    const MAX_MEDIA_RETRIES = 5;
+    const MEDIA_RECOVERY_RESET_MS = 8000;
+
+    setHasStarted(false);
+    setIsPlaying(false);
+    playPromiseRef.current = null;
+    shouldPlayRef.current = false;
+
+    const handleNativeLoadedMetadata = () => {
+      safePlay();
+    };
+
+    const handleNativeError = () => {
+      onFatalErrorRef.current?.({
+        type: "NATIVE_HLS_ERROR",
+        fatal: true,
+      });
+    };
 
     if (Hls.isSupported()) {
       hls = new Hls({
         enableWorker: true,
+        lowLatencyMode: false,
+        pLoader: AdFilterPlaylistLoader,
         maxBufferLength: 30,
         maxMaxBufferLength: 60,
-        lowLatencyMode: true,
+        backBufferLength: 30,
+        maxBufferHole: 0.5,
+        nudgeOffset: 0.2,
+        nudgeMaxRetry: 10,
+        fragLoadingMaxRetry: 6,
+        fragLoadingRetryDelay: 1000,
+        manifestLoadingMaxRetry: 4,
+        levelLoadingMaxRetry: 4,
       });
 
       hlsRef.current = hls;
       hls.loadSource(m3u8Url);
       hls.attachMedia(video);
+
+      hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+        if (pendingRecoverySeek !== null) {
+          const seekTarget = pendingRecoverySeek;
+          pendingRecoverySeek = null;
+          hls.startLoad(seekTarget);
+        }
+      });
 
       hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
         setQualities(
@@ -73,30 +193,102 @@ export const useHlsPlayer = (m3u8Url) => {
             bitrate: level.bitrate,
           })),
         );
+        safePlay();
+      });
+
+      hls.on(Hls.Events.FRAG_LOADED, () => {
+        networkRetryCount = 0;
+      });
+
+      hls.on(Hls.Events.FRAG_BUFFERED, () => {
+        if (
+          mediaErrorCount > 0 &&
+          performance.now() - lastMediaErrorTime > MEDIA_RECOVERY_RESET_MS
+        ) {
+          mediaErrorCount = 0;
+        }
+        if (shouldResumeAfterRecovery) {
+          shouldResumeAfterRecovery = false;
+          safePlay();
+        }
       });
 
       hls.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) {
-          switch (data.type) {
-            case Hls.ErrorTypes.NETWORK_ERROR:
+        if (!data.fatal) return;
+
+        switch (data.type) {
+          case Hls.ErrorTypes.NETWORK_ERROR:
+            if (networkRetryCount < MAX_NETWORK_RETRIES) {
+              networkRetryCount += 1;
               hls.startLoad();
-              break;
-            case Hls.ErrorTypes.MEDIA_ERROR:
-              hls.recoverMediaError();
-              break;
-            default:
+            } else {
               hls.destroy();
-              break;
+              onFatalErrorRef.current?.(data);
+            }
+            break;
+
+          case Hls.ErrorTypes.MEDIA_ERROR: {
+            const now = performance.now();
+            const wasPlaying = shouldPlayRef.current || !video.paused;
+
+            if (now - lastMediaErrorTime > MEDIA_RECOVERY_RESET_MS) {
+              mediaErrorCount = 0;
+            }
+            lastMediaErrorTime = now;
+            mediaErrorCount += 1;
+            shouldResumeAfterRecovery = wasPlaying;
+
+            if (mediaErrorCount === 1) {
+              hls.recoverMediaError();
+            } else if (mediaErrorCount === 2) {
+              hls.swapAudioCodec();
+              hls.recoverMediaError();
+            } else if (mediaErrorCount <= MAX_MEDIA_RETRIES) {
+              // Bỏ qua phân đoạn (.ts) bị lỗi codec/discontinuity để tránh vòng lặp crash
+              const frag = data.frag;
+              const baseTime =
+                frag &&
+                Number.isFinite(frag.start) &&
+                Number.isFinite(frag.duration)
+                  ? frag.start + frag.duration + 0.15
+                  : (video.currentTime || 0) + (mediaErrorCount - 1) * 2;
+
+              const hasValidDuration =
+                Number.isFinite(video.duration) && video.duration > 0;
+              pendingRecoverySeek = hasValidDuration
+                ? Math.min(baseTime, Math.max(0, video.duration - 0.5))
+                : baseTime;
+
+              hls.recoverMediaError();
+            } else {
+              hls.destroy();
+              onFatalErrorRef.current?.(data);
+            }
+            break;
           }
+
+          default:
+            hls.destroy();
+            onFatalErrorRef.current?.(data);
+            break;
         }
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       // Hỗ trợ Safari native HLS
       video.src = m3u8Url;
+      video.addEventListener("loadedmetadata", handleNativeLoadedMetadata, {
+        once: true,
+      });
+      video.addEventListener("error", handleNativeError);
     }
 
     // Cleanup khi đổi m3u8Url hoặc unmount
     return () => {
+      shouldPlayRef.current = false;
+      playPromiseRef.current = null;
+      video.removeEventListener("loadedmetadata", handleNativeLoadedMetadata);
+      video.removeEventListener("error", handleNativeError);
+
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
@@ -107,8 +299,10 @@ export const useHlsPlayer = (m3u8Url) => {
       }
       setQualities([]);
       setCurrentQuality(-1);
+      setIsPlaying(false);
+      setHasStarted(false);
     };
-  }, [m3u8Url]);
+  }, [m3u8Url, safePlay]);
 
   // Reset playbackRate khi đổi video/m3u8Url
   useEffect(() => {
@@ -153,18 +347,7 @@ export const useHlsPlayer = (m3u8Url) => {
     };
   }, []);
 
-  // 5. HANDLERS
-  const togglePlay = useCallback(() => {
-    if (!videoRef.current) return;
-    if (videoRef.current.paused) {
-      videoRef.current.play();
-      setIsPlaying(true);
-    } else {
-      videoRef.current.pause();
-      setIsPlaying(false);
-    }
-  }, []);
-
+  // 6. HANDLERS
   const handleVideoClick = useCallback(() => {
     setShowControls(true);
   }, []);
@@ -259,18 +442,47 @@ export const useHlsPlayer = (m3u8Url) => {
 
       if (document.pictureInPictureElement) {
         await document.exitPictureInPicture();
-      } else if (videoRef.current) {
-        await videoRef.current.requestPictureInPicture();
+        return;
       }
+
+      const video = videoRef.current;
+      if (!video || video.disablePictureInPicture) return;
+
+      // Chỉ bật PiP khi metadata của video đã sẵn sàng (tránh InvalidStateError)
+      if (video.readyState < HTMLMediaElement.HAVE_METADATA) {
+        return;
+      }
+
+      await video.requestPictureInPicture();
     } catch (error) {
-      console.error("Lỗi khi chuyển đổi chế độ PiP:", error);
+      if (error.name !== "InvalidStateError") {
+        console.error("Lỗi khi chuyển đổi chế độ PiP:", error);
+      }
     }
+  }, []);
+
+  const handlePlayEvent = useCallback(() => {
+    shouldPlayRef.current = true;
+    setIsPlaying(true);
+  }, []);
+
+  const handlePlayingEvent = useCallback(() => {
+    setHasStarted(true);
+    setIsPlaying(true);
+  }, []);
+
+  const handlePauseEvent = useCallback(() => {
+    if (!playPromiseRef.current) {
+      shouldPlayRef.current = false;
+    }
+    setIsPlaying(false);
   }, []);
 
   return {
     containerRef,
     videoRef,
     isPlaying,
+    hasStarted,
     currentTime,
     duration,
     qualities,
@@ -284,6 +496,9 @@ export const useHlsPlayer = (m3u8Url) => {
     isAutoSkip,
     handleVideoClick,
     togglePlay,
+    handlePlayEvent,
+    handlePlayingEvent,
+    handlePauseEvent,
     handleSeek,
     handleSliderChange,
     handleSpeedChange,

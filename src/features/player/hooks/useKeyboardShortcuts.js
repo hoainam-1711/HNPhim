@@ -21,6 +21,7 @@ export const useKeyboardShortcuts = ({
   containerRef,
   setVolume,
   setIsMuted,
+  togglePlay,
 }) => {
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -40,8 +41,10 @@ export const useKeyboardShortcuts = ({
       switch (e.code) {
         case KEYBOARD_SHORTCUTS.SPACE:
           e.preventDefault();
-          if (video.paused) {
-            video.play();
+          if (togglePlay) {
+            togglePlay();
+          } else if (video.paused) {
+            video.play()?.catch(() => {});
           } else {
             video.pause();
           }
@@ -126,7 +129,7 @@ export const useKeyboardShortcuts = ({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [videoRef, containerRef, setVolume, setIsMuted]);
+  }, [videoRef, containerRef, setVolume, setIsMuted, togglePlay]);
 };
 
 export const useKeyboardControls = useKeyboardShortcuts;

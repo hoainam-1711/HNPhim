@@ -9,7 +9,7 @@ export const PLAYBACK_RATES = [1, 1.25, 1.5, 2];
 // Các mốc thời gian tua (giây)
 export const SEEK_STEP_SMALL = 10; // Phím mũi tên trái/phải, nút rotate 10s
 export const SEEK_STEP_LARGE = 30; // Phím tắt S (tua nhanh 30s)
-export const SKIP_ADS_SECONDS = 28; // Nút bỏ qua QC/giới thiệu trên toolbar
+export const SKIP_ADS_SECONDS = 30; // Nút bỏ qua QC/giới thiệu trên toolbar
 
 // Bước tăng giảm âm lượng (10%)
 export const VOLUME_STEP = 0.1;

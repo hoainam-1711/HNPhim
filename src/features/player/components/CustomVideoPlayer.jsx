@@ -7,21 +7,25 @@ export const CustomVideoPlayer = ({
   onNextEpisode,
   isLastEpisode,
   togglePiP,
+  onFatalError,
 }) => {
   // Lấy toàn bộ logic điều khiển và phát video HLS từ custom hook
-  const videoProps = useHlsPlayer(m3u8Url);
+  const videoProps = useHlsPlayer(m3u8Url, { onFatalError });
 
   // Phân rã các thuộc tính để code ngắn gọn, dễ đọc hơn
   const {
     containerRef,
     videoRef,
     isPlaying,
+    hasStarted,
     isAutoSkip,
     setShowControls,
     handleMouseMove,
     handleLoadedMetadata,
     handleTimeUpdate,
-    setIsPlaying,
+    handlePlayEvent,
+    handlePlayingEvent,
+    handlePauseEvent,
     handleVideoClick,
     toggleAutoSkip,
   } = videoProps;
@@ -44,14 +48,15 @@ export const CustomVideoPlayer = ({
       {/* Thẻ video chính */}
       <video
         ref={videoRef}
-        autoPlay
+        playsInline
         className="w-100 h-100 object-fit-contain"
-        poster={poster}
+        poster={hasStarted ? undefined : poster}
         onClick={handleVideoClick}
         onLoadedMetadata={handleLoadedMetadata}
         onTimeUpdate={handleTimeUpdate}
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPlay={handlePlayEvent}
+        onPlaying={handlePlayingEvent}
+        onPause={handlePauseEvent}
       />
 
       {/* Giao diện thanh điều khiển (nút bấm, thanh tua, âm lượng,...) */}

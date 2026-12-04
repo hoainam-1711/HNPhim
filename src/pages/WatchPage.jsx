@@ -1,7 +1,7 @@
 import "./WatchPage.css";
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Col, Container, Row } from "react-bootstrap";
+import { Button, Col, Container, Row } from "react-bootstrap";
 import Loading from "@/core/components/ui/Loading";
 import SEO from "@/core/components/ui/SEO";
 import { useMovieDetail } from "@/features/movies";
@@ -29,6 +29,31 @@ const WatchPage = () => {
     handleNextEpisode,
     isLastEpisode,
   } = useEpisodePlaylist({ episodesList, ep, slug });
+
+  const hasM3u8 = Boolean(currentEpData?.link_m3u8);
+  const hasEmbed = Boolean(currentEpData?.link_embed);
+
+  // 3. Chế độ phát: ưu tiên M3U8, tự động fallback sang Embed nếu M3U8 lỗi nặng
+  const [playerMode, setPlayerMode] = useState("m3u8");
+  const [isAutoFallback, setIsAutoFallback] = useState(false);
+
+  // Reset về chế độ mặc định khi đổi tập hoặc đổi server
+  useEffect(() => {
+    setPlayerMode(hasM3u8 ? "m3u8" : "embed");
+    setIsAutoFallback(false);
+  }, [currentEpData?.link_m3u8, currentEpData?.link_embed, hasM3u8]);
+
+  const handleFatalPlayerError = useCallback(() => {
+    if (hasEmbed) {
+      setPlayerMode("embed");
+      setIsAutoFallback(true);
+    }
+  }, [hasEmbed]);
+
+  const handleSelectPlayerMode = useCallback((mode) => {
+    setPlayerMode(mode);
+    setIsAutoFallback(false);
+  }, []);
 
   if (loading) return <Loading />;
 
@@ -71,14 +96,15 @@ const WatchPage = () => {
             {/* VIDEO PLAYER */}
             <Col xs={12} xl={8}>
               <div className="watch-player-wrapper">
-                {currentEpData?.link_m3u8 ? (
+                {playerMode === "m3u8" && hasM3u8 ? (
                   <CustomVideoPlayer
                     m3u8Url={currentEpData.link_m3u8}
                     poster={movie?.poster_url || movie?.thumb_url}
                     onNextEpisode={handleNextEpisode}
                     isLastEpisode={isLastEpisode}
+                    onFatalError={handleFatalPlayerError}
                   />
-                ) : currentEpData?.link_embed ? (
+                ) : hasEmbed ? (
                   <div className="watch-embed ratio ratio-16x9">
                     <iframe
                       src={currentEpData.link_embed}
@@ -92,6 +118,42 @@ const WatchPage = () => {
                   </div>
                 )}
               </div>
+
+              {/* Thanh chuyển đổi nguồn phát (M3U8 / Embed dự phòng) */}
+              {hasM3u8 && hasEmbed && (
+                <div className="watch-player-mode-bar">
+                  <div className="watch-player-mode-actions">
+                    <span className="watch-player-mode-label">Nguồn phát:</span>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className={`watch-server-btn ${
+                        playerMode === "m3u8" ? "active" : ""
+                      }`}
+                      onClick={() => handleSelectPlayerMode("m3u8")}
+                    >
+                      Trình phát chính (M3U8)
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className={`watch-server-btn ${
+                        playerMode === "embed" ? "active" : ""
+                      }`}
+                      onClick={() => handleSelectPlayerMode("embed")}
+                    >
+                      Dự phòng (Embed)
+                    </Button>
+                  </div>
+
+                  {isAutoFallback && (
+                    <span className="watch-player-fallback-note">
+                      Nguồn M3U8 gặp lỗi, đã tự động chuyển sang trình phát dự
+                      phòng.
+                    </span>
+                  )}
+                </div>
+              )}
             </Col>
 
             {/* SIDEBAR TẬP PHIM (Server Tabs + Episode List hợp nhất) */}

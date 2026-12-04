@@ -146,6 +146,42 @@
   font-size: 0.9rem;
 }
 
+/* Player mode switcher (M3U8 / Embed fallback) */
+
+.watch-player-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-top: 10px;
+  padding: 8px 12px;
+
+  background: #181818;
+  border: 1px solid #272727;
+  border-radius: 6px;
+}
+
+.watch-player-mode-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.watch-player-mode-label {
+  color: #aaa;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-right: 2px;
+}
+
+.watch-player-fallback-note {
+  color: #ffc107;
+  font-size: 0.78rem;
+}
+
 /* ==================================================
    SIDEBAR
 ================================================== */
