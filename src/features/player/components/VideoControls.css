@@ -197,12 +197,12 @@
 }
 
 /* Nút Play/Pause lớn hơn một chút để tạo điểm nhấn */
-.video-controls-left .video-control-btn:nth-child(2) {
+.video-play-btn {
   width: 40px;
   height: 40px;
 }
 
-.video-controls-left .video-control-btn:nth-child(2) svg {
+.video-play-btn svg {
   width: 22px;
   height: 22px;
 }

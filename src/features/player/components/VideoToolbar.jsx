@@ -63,7 +63,7 @@ export const VideoToolbar = memo(function VideoToolbar({
         {/* Phát / Tạm dừng */}
         <Button
           variant="link"
-          className="video-control-btn"
+          className="video-control-btn video-play-btn"
           onClick={togglePlay}
           title={`(Space) ${isPlaying ? "Tạm dừng" : "Phát"}`}
         >
