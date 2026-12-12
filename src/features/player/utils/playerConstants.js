@@ -14,10 +14,8 @@ export const SKIP_ADS_SECONDS = 30; // Nút bỏ qua QC/giới thiệu trên too
 // Bước tăng giảm âm lượng (10%)
 export const VOLUME_STEP = 0.1;
 
-// Cấu hình tính năng Auto Skip
-export const AUTO_SKIP_KEY = "family_auto_skip_15m";
-export const AUTO_SKIP_TIME = 900; // Mốc 15 phút (900 giây)
-export const AUTO_SKIP_STEP = 30; // Tua tiến 30 giây khi chạm mốc
+// Cấu hình tính năng Auto Skip (bật/tắt lọc phân đoạn quảng cáo HLS)
+export const AUTO_SKIP_KEY = "hnphim_auto_skip_hls_ads";
 
 // Thời gian chờ tự động ẩn controls khi không tương tác (ms)
 export const CONTROLS_HIDE_TIMEOUT = 3000;

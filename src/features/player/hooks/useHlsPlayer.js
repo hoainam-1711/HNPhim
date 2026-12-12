@@ -20,6 +20,9 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
   const playPromiseRef = useRef(null);
   const shouldPlayRef = useRef(false);
   const onFatalErrorRef = useRef(onFatalError);
+  const playbackRateRef = useRef(1);
+  const currentQualityRef = useRef(-1);
+  const lastSessionRef = useRef(null);
 
   useEffect(() => {
     onFatalErrorRef.current = onFatalError;
@@ -112,8 +115,17 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
   }, [safePlay, safePause]);
 
   // 4. SUB-HOOKS
-  // Quản lý tự động tua ở mốc 15 phút
-  const { isAutoSkip, toggleAutoSkip } = useAutoSkip(videoRef, m3u8Url);
+  // Quản lý bật/tắt lọc quảng cáo chèn ngang trong playlist HLS (hlsPlaylistFilter)
+  const { isAutoSkip, toggleAutoSkip } = useAutoSkip();
+
+  // Đồng bộ tốc độ phát & chất lượng vào ref để khôi phục khi reload HLS do đổi Auto Skip
+  useEffect(() => {
+    playbackRateRef.current = playbackRate;
+  }, [playbackRate]);
+
+  useEffect(() => {
+    currentQualityRef.current = currentQuality;
+  }, [currentQuality]);
 
   // Lắng nghe phím tắt điều khiển bàn phím
   useKeyboardShortcuts({
@@ -140,13 +152,36 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
     const MAX_MEDIA_RETRIES = 5;
     const MEDIA_RECOVERY_RESET_MS = 8000;
 
-    setHasStarted(false);
+    const prevSession = lastSessionRef.current;
+    lastSessionRef.current = null;
+    const isSameSourceReload = Boolean(
+      prevSession && prevSession.url === m3u8Url,
+    );
+    const resumeTime =
+      isSameSourceReload && prevSession.currentTime > 0
+        ? prevSession.currentTime
+        : -1;
+    const shouldResumePlay = isSameSourceReload ? prevSession.wasPlaying : true;
+    const restoredPlaybackRate = isSameSourceReload
+      ? prevSession.playbackRate
+      : 1;
+    const restoredQuality = isSameSourceReload ? prevSession.quality : -1;
+
+    if (!isSameSourceReload) {
+      setHasStarted(false);
+    }
     setIsPlaying(false);
     playPromiseRef.current = null;
     shouldPlayRef.current = false;
 
     const handleNativeLoadedMetadata = () => {
-      safePlay();
+      if (isSameSourceReload && resumeTime > 0) {
+        video.currentTime = resumeTime;
+      }
+      video.playbackRate = restoredPlaybackRate;
+      if (shouldResumePlay) {
+        safePlay();
+      }
     };
 
     const handleNativeError = () => {
@@ -160,7 +195,8 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
       hls = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
-        pLoader: AdFilterPlaylistLoader,
+        ...(isAutoSkip ? { pLoader: AdFilterPlaylistLoader } : {}),
+        ...(resumeTime > 0 ? { startPosition: resumeTime } : {}),
         maxBufferLength: 30,
         maxMaxBufferLength: 60,
         backBufferLength: 30,
@@ -193,7 +229,21 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
             bitrate: level.bitrate,
           })),
         );
-        safePlay();
+
+        if (isSameSourceReload) {
+          if (
+            restoredQuality >= 0 &&
+            restoredQuality < data.levels.length
+          ) {
+            hls.currentLevel = restoredQuality;
+            setCurrentQuality(restoredQuality);
+          }
+          video.playbackRate = restoredPlaybackRate;
+        }
+
+        if (shouldResumePlay) {
+          safePlay();
+        }
       });
 
       hls.on(Hls.Events.FRAG_LOADED, () => {
@@ -282,8 +332,16 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
       video.addEventListener("error", handleNativeError);
     }
 
-    // Cleanup khi đổi m3u8Url hoặc unmount
+    // Cleanup khi đổi m3u8Url, đổi isAutoSkip hoặc unmount
     return () => {
+      lastSessionRef.current = {
+        url: m3u8Url,
+        currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
+        wasPlaying: shouldPlayRef.current || !video.paused,
+        playbackRate: playbackRateRef.current,
+        quality: currentQualityRef.current,
+      };
+
       shouldPlayRef.current = false;
       playPromiseRef.current = null;
       video.removeEventListener("loadedmetadata", handleNativeLoadedMetadata);
@@ -300,9 +358,8 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
       setQualities([]);
       setCurrentQuality(-1);
       setIsPlaying(false);
-      setHasStarted(false);
     };
-  }, [m3u8Url, safePlay]);
+  }, [m3u8Url, isAutoSkip, safePlay]);
 
   // Reset playbackRate khi đổi video/m3u8Url
   useEffect(() => {

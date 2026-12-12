@@ -1,13 +1,13 @@
 import { memo } from "react";
 import { Button } from "react-bootstrap";
 import {
+  IterationCcw,
+  IterationCw,
   Maximize,
   Minimize,
   Pause,
   PictureInPicture,
   Play,
-  RotateCcw,
-  RotateCw,
   SkipForward,
   Volume,
   Volume1,
@@ -43,7 +43,7 @@ export const VideoToolbar = memo(function VideoToolbar({
   qualities = [],
   currentQuality = -1,
   handleQualityChange,
-  isAutoSkip = false,
+  isAutoSkip = true,
   toggleAutoSkip,
   onNextEpisode,
   isLastEpisode,
@@ -60,16 +60,6 @@ export const VideoToolbar = memo(function VideoToolbar({
     <div className="video-toolbar">
       {/* --- CỤM ĐIỀU KHIỂN BÊN TRÁI --- */}
       <div className="video-controls-left">
-        {/* Lùi 10s */}
-        <Button
-          variant="link"
-          className="video-control-btn"
-          onClick={() => handleSeek(-SEEK_STEP_SMALL)}
-          title={`Lùi ${SEEK_STEP_SMALL} giây`}
-        >
-          <RotateCcw />
-        </Button>
-
         {/* Phát / Tạm dừng */}
         <Button
           variant="link"
@@ -80,6 +70,16 @@ export const VideoToolbar = memo(function VideoToolbar({
           {isPlaying ? <Pause /> : <Play />}
         </Button>
 
+        {/* Lùi 10s */}
+        <Button
+          variant="link"
+          className="video-control-btn"
+          onClick={() => handleSeek(-SEEK_STEP_SMALL)}
+          title={`Lùi ${SEEK_STEP_SMALL} giây`}
+        >
+          <IterationCcw style={{ transform: "rotate(180deg)" }} />
+        </Button>
+
         {/* Tiến 10s */}
         <Button
           variant="link"
@@ -87,7 +87,7 @@ export const VideoToolbar = memo(function VideoToolbar({
           onClick={() => handleSeek(SEEK_STEP_SMALL)}
           title={`Tua ${SEEK_STEP_SMALL} giây`}
         >
-          <RotateCw />
+          <IterationCw style={{ transform: "rotate(180deg)" }} />
         </Button>
 
         {/* Điều khiển âm lượng (Ẩn khi màn hình < 460px) */}
@@ -124,7 +124,6 @@ export const VideoToolbar = memo(function VideoToolbar({
           title={`(S) Bỏ qua QC (${SKIP_ADS_SECONDS}s)`}
         >
           <span>Skip ads</span>
-          <SkipForward />
         </Button>
 
         {/* Chuyển tập tiếp theo */}

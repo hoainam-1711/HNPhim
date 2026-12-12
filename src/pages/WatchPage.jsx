@@ -123,7 +123,7 @@ const WatchPage = () => {
               {hasM3u8 && hasEmbed && (
                 <div className="watch-player-mode-bar">
                   <div className="watch-player-mode-actions">
-                    <span className="watch-player-mode-label">Nguồn phát:</span>
+                    <span className="watch-player-mode-label">Nguồn:</span>
                     <Button
                       variant="link"
                       size="sm"
@@ -132,7 +132,7 @@ const WatchPage = () => {
                       }`}
                       onClick={() => handleSelectPlayerMode("m3u8")}
                     >
-                      Trình phát chính (M3U8)
+                      M3U8 (Chính)
                     </Button>
                     <Button
                       variant="link"
@@ -142,7 +142,7 @@ const WatchPage = () => {
                       }`}
                       onClick={() => handleSelectPlayerMode("embed")}
                     >
-                      Dự phòng (Embed)
+                      Embed (Dự phòng)
                     </Button>
                   </div>
 

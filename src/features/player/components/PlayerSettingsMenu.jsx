@@ -19,7 +19,7 @@ export const PlayerSettingsMenu = ({
   qualities = [],
   currentQuality = -1,
   handleQualityChange,
-  isAutoSkip = false,
+  isAutoSkip = true,
   toggleAutoSkip,
 }) => {
   const [menuState, setMenuState] = useState("main");
@@ -70,7 +70,7 @@ export const PlayerSettingsMenu = ({
               as="button"
               className="settings-dropdown-item"
               onClick={toggleAutoSkip}
-              title="Không ổn định, nên tắt"
+              title="Tự động lọc phân đoạn quảng cáo trong luồng HLS"
             >
               <span>Auto Skip</span>
               {isAutoSkip ? (
