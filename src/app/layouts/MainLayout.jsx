@@ -22,10 +22,7 @@ export function MainLayout() {
   const [showFilterModal, setShowFilterModal] = useState(false);
 
   return (
-    <div
-      style={{ backgroundColor: "#0f0f0f" }}
-      className="text-white d-flex flex-column min-vh-100"
-    >
+    <div className="d-flex flex-column min-vh-100">
       <ScrollManager />
 
       {/* Truyền FilterModal qua composition vào NavbarComponent */}

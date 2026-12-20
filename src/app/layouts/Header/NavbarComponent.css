@@ -1,157 +1,269 @@
 /* ===================================================
-   1. NAVBAR CONTAINER & BRAND LOGO
+   1. NAVBAR SHELL & GLASS SURFACE
    =================================================== */
-.navbar-general {
-  height: auto;
-  background: #0f0f0f;
+.navbar.navbar-general {
+  padding-block: 0;
+  background-color: var(--bg-glass);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   z-index: 1030;
 }
 
-.logo {
-  color: #fff !important;
-  font-weight: 650;
-  font-size: 26px;
-  letter-spacing: -0.5px;
+.navbar-general .navbar-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-general .navbar-bar {
+  min-height: var(--navbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.navbar-general .navbar-left,
+.navbar-general .navbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.navbar-general .navbar-center {
+  flex: 1 1 auto;
+  justify-content: center;
+  max-width: 460px;
+  margin-inline: auto;
+}
+
+/* ===================================================
+   2. BRAND LOGO
+   =================================================== */
+.navbar-general .navbar-brand.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: 0;
+  padding: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
   text-decoration: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
-.logo:hover {
-  opacity: 0.85;
+.navbar-general .navbar-brand.logo:hover,
+.navbar-general .navbar-brand.logo:focus {
+  color: var(--text-primary);
+  opacity: 0.88;
+}
+
+.navbar-general .logo-mark {
+  flex-shrink: 0;
 }
 
 /* ===================================================
-   2. NAV BUTTON (THỂ LOẠI)
+   3. NAV BUTTONS (KHÁM PHÁ & MOBILE ICON)
    =================================================== */
-.nav-btn {
-  color: #fff !important;
-  text-decoration: none !important;
-  padding: 9px 14px !important;
-  border-radius: 20px !important;
-  font-size: 0.95rem;
+.navbar-general .btn.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 38px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.88rem;
   font-weight: 500;
-  background-color: #272727 !important;
+  text-decoration: none;
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.nav-btn:hover {
-  background-color: #353535 !important;
+.navbar-general .btn.nav-btn:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.nav-btn:active {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.nav-icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.navbar-general .btn.nav-icon-btn:hover,
+.navbar-general .btn.nav-icon-btn.is-active {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
 }
 
 /* ===================================================
-   3. SEARCH FORM & INPUT GROUP
+   4. SEARCH FORM & INPUT GROUP
    =================================================== */
-.search-form {
-  max-width: 400px;
+.navbar-general .search-form {
+  width: 100%;
 }
 
-.search {
+.navbar-general .input-group.search {
   height: 40px;
-  border: 1px solid #303030;
-  border-radius: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
   overflow: hidden;
-  background: #121212;
   transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease;
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
 
-.search:focus-within {
-  border-color: #505050;
-  background: #121212;
+.navbar-general .input-group.search:hover {
+  border-color: var(--border-strong);
 }
 
-/* Input text */
-.search-input {
-  background: #121212 !important;
-  color: #fff !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding-left: 18px;
-  padding-right: 10px;
-  font-size: 0.95rem;
+.navbar-general .input-group.search:focus-within {
+  border-color: var(--accent-border);
+  background-color: var(--bg-elevated);
 }
 
-.search-input::placeholder {
-  color: #aaa;
+.navbar-general .form-control.search-input {
+  height: 100%;
+  padding-inline: var(--space-4) var(--space-2);
+  border: 0;
+  background-color: transparent;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  box-shadow: none;
 }
 
-.search-input:focus {
-  background: #121212 !important;
-  color: #fff !important;
+.navbar-general .form-control.search-input::placeholder {
+  color: var(--text-muted);
 }
 
-/* Nút Submit kính lúp */
-.search-btn {
-  width: 50px;
-  display: flex !important;
+.navbar-general .form-control.search-input:focus {
+  background-color: transparent;
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.navbar-general .btn.search-clear-btn,
+.navbar-general .btn.search-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #121212 !important;
-  border: none !important;
-  color: #fff !important;
-  transition: background-color 0.2s ease;
+  height: 100%;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+  box-shadow: none;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.search-btn:active {
-  background: #3a3a3a !important;
+.navbar-general .btn.search-clear-btn {
+  padding-inline: var(--space-2);
+}
+
+.navbar-general .btn.search-clear-btn:hover,
+.navbar-general .btn.search-btn:hover {
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.search-btn:active {
+  color: var(--accent);
 }
 
 /* ===================================================
-   4. FAVORITE / BOOKMARK BUTTON
+   5. FAVORITE / BOOKMARK COUNTER
    =================================================== */
-.favorite {
-  min-width: 42px;
-  height: 40px;
-  display: flex !important;
+.navbar-general .btn.favorite {
+  height: 38px;
+  min-width: 44px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 0 12px !important;
-  color: #fff !important;
-  text-decoration: none !important;
-  border-radius: 20px;
-  background-color: #272727 !important;
-  transition: background-color 0.2s ease;
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.favorite:hover {
-  background: #353535 !important;
+.navbar-general .btn.favorite svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
 }
 
-.favorite-count {
-  font-size: 0.85rem;
-  color: #aaa;
+.navbar-general .btn.favorite:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.navbar-general .favorite-count {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 /* ===================================================
-   5. RESPONSIVE BREAKPOINTS
+   6. MOBILE SEARCH DRAWER & RESPONSIVE
    =================================================== */
-/* Màn hình nhỏ (< 576px): Giữ 3 nút trên cùng một hàng ngang khi mở Toggle */
-@media (max-width: 576px) {
-  .navbar-general {
-    padding-top: 0;
+.navbar-general .navbar-mobile-search {
+  overflow: hidden;
+  padding-bottom: var(--space-3);
+}
+
+@media (max-width: 575.98px) {
+  .navbar-general .navbar-bar {
+    gap: var(--space-2);
   }
 
-  .nav-btn {
-    margin: 0 !important;
-    padding: 8px 10px !important;
-    font-size: 0.85rem;
+  .navbar-general .navbar-left,
+  .navbar-general .navbar-right {
+    gap: var(--space-2);
   }
 
-  .search-input {
-    padding-left: 12px;
-    font-size: 0.85rem;
+  .navbar-general .navbar-brand.logo {
+    font-size: 1.2rem;
   }
 
-  .search-btn {
-    width: 40px;
-  }
-
-  .favorite {
-    margin: 0 !important;
-    padding: 0 8px !important;
+  .navbar-general .btn.nav-btn {
+    padding: 0 var(--space-3);
+    font-size: 0.84rem;
   }
 }

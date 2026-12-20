@@ -23,11 +23,11 @@ const FilterTabContent = ({
   onItemClick,
 }) => {
   return (
-    <div className="tab-content-container p-3">
+    <div className="tab-content-container">
       {loading ? (
-        <Loading />
+        <Loading inline label="Đang tải danh mục..." />
       ) : error ? (
-        <div className="text-secondary text-center py-4">
+        <div className="filter-modal-status">
           {error.message || errorMessage}
         </div>
       ) : (
@@ -36,6 +36,7 @@ const FilterTabContent = ({
             <Button
               key={item.id || item._id}
               as={Link}
+              variant="link"
               to={`${pathPrefix}/${item?.slug}`}
               onClick={onItemClick}
               className="filter-item"
@@ -71,29 +72,29 @@ export const FilterModal = ({ show, handleClose }) => {
     <Modal
       show={show}
       onHide={handleClose}
+      centered
       dialogClassName="filter-modal"
       contentClassName="filter-modal-content"
     >
       <Modal.Header closeButton>
-        <Modal.Title className="fw-bold text-white modal-title">
-          Khám Phá Phim
-        </Modal.Title>
+        <Modal.Title className="filter-modal-title">Khám phá phim</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="p-0">
         <Tabs
           activeKey={activeTab}
           onSelect={(k) => setActiveTab(k)}
-          className="filter-tabs px-3 pt-2 border-bottom border-secondary border-opacity-25"
+          className="filter-tabs"
         >
           {/* TAB 1: Danh sách loại phim */}
-          <Tab eventKey="type" title="Danh Sách">
-            <div className="tab-content-container p-3">
+          <Tab eventKey="type" title="Danh sách">
+            <div className="tab-content-container">
               <div className="filter-grid">
                 {TYPES.map((t) => (
                   <Button
                     key={t.id || t._id}
                     as={Link}
+                    variant="link"
                     to={`/loai/${t?.slug}`}
                     onClick={handleClose}
                     className="filter-item"
@@ -106,11 +107,11 @@ export const FilterModal = ({ show, handleClose }) => {
           </Tab>
 
           {/* TAB 2: Thể loại phim */}
-          <Tab eventKey="genre" title="Thể Loại">
+          <Tab eventKey="genre" title="Thể loại">
             <FilterTabContent
               loading={loading}
               error={error}
-              errorMessage="Không thể tải Thể Loại"
+              errorMessage="Không thể tải Thể loại"
               items={genres}
               pathPrefix="/the-loai"
               onItemClick={handleClose}
@@ -122,7 +123,7 @@ export const FilterModal = ({ show, handleClose }) => {
             <FilterTabContent
               loading={loading}
               error={error}
-              errorMessage="Không thể tải Quốc Gia"
+              errorMessage="Không thể tải Quốc gia"
               items={countries}
               pathPrefix="/quoc-gia"
               onItemClick={handleClose}

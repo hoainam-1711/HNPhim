@@ -1,39 +1,67 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Form, Button, InputGroup } from "react-bootstrap";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 /**
  * SearchBox
  * Ô tìm kiếm độc lập: Tách biệt state `keyword` để tránh re-render toàn bộ Header/Navbar
  */
-export const SearchBox = () => {
+export const SearchBox = ({ autoFocus = false, onSubmitted, className = "" }) => {
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState("");
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (autoFocus) {
+      inputRef.current?.focus();
+    }
+  }, [autoFocus]);
 
   const handleSearch = (e) => {
     e.preventDefault();
     const trimmedKeyword = keyword.trim();
     if (trimmedKeyword) {
       navigate(`/tim-kiem/${encodeURIComponent(trimmedKeyword)}`);
+      onSubmitted?.();
     }
   };
 
+  const handleClear = () => {
+    setKeyword("");
+    inputRef.current?.focus();
+  };
+
   return (
-    <Form
-      onSubmit={handleSearch}
-      className="search-form flex-grow-1 my-0 ms-auto me-1"
-    >
+    <Form onSubmit={handleSearch} className={`search-form ${className}`.trim()}>
       <InputGroup className="search">
         <Form.Control
+          ref={inputRef}
           type="text"
-          placeholder="Tìm kiếm"
+          placeholder="Tìm tên phim, diễn viên..."
+          aria-label="Tìm kiếm phim"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           className="search-input"
         />
-        <Button type="submit" className="search-btn">
-          <Search />
+        {keyword && (
+          <Button
+            type="button"
+            variant="link"
+            className="search-clear-btn"
+            onClick={handleClear}
+            aria-label="Xóa từ khóa tìm kiếm"
+          >
+            <X size={15} />
+          </Button>
+        )}
+        <Button
+          type="submit"
+          variant="link"
+          className="search-btn"
+          aria-label="Tìm kiếm"
+        >
+          <Search size={17} />
         </Button>
       </InputGroup>
     </Form>
