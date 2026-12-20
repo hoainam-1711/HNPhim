@@ -1,122 +1,141 @@
 import { Link } from "react-router-dom";
-import { Badge, Button } from "react-bootstrap";
 import { Clapperboard, Clock, Star, Volume2 } from "lucide-react";
 
 /**
- * Hiển thị tiêu đề, origin name, metadata badges, thể loại, quốc gia, đạo diễn, diễn viên
- * Nằm bên trong <Col className="movie-info"><div>...</div></Col> đúng chuẩn DOM gốc.
+ * Hiển thị tiêu đề, tên gốc, dải metadata tinh gọn và bảng thông tin phim
  */
 const MovieDetailInfo = ({ movie }) => {
+  const hasImdb =
+    Boolean(movie?.imdb?.vote_count) && movie?.imdb?.vote_count !== 0;
+  const hasTmdb =
+    Boolean(movie?.tmdb?.vote_count) && movie?.tmdb?.vote_count !== 0;
+
+  const directorText =
+    Array.isArray(movie?.director) && movie.director.length > 0
+      ? movie.director.join(", ")
+      : typeof movie?.director === "string" && movie.director.trim() !== ""
+        ? movie.director
+        : "Đang cập nhật";
+
+  const actorText =
+    Array.isArray(movie?.actor) && movie.actor.length > 0
+      ? movie.actor.slice(0, 8).join(", ")
+      : typeof movie?.actor === "string" && movie.actor.trim() !== ""
+        ? movie.actor
+        : "Đang cập nhật";
+
   return (
-    <>
+    <div className="movie-detail-info">
       <h1 className="movie-title">{movie?.name}</h1>
 
       {movie?.origin_name && (
-        <div className="movie-origin-name mb-3">
-          {movie.origin_name} {movie.year ? `(${movie.year})` : ""}
-        </div>
+        <p className="movie-origin-name">
+          {movie.origin_name}
+          {movie.year ? ` (${movie.year})` : ""}
+        </p>
       )}
 
-      {/* Tags Metadata */}
-      <div className="movie-metadata">
-        <Badge className="movie-meta-badge">
-          <Clock />
-          {movie?.time || "N/A"}
-        </Badge>
+      {/* Dải Metadata gọn gàng thay thế badge soup */}
+      <div className="movie-meta-strip">
+        <span className="movie-meta-item">
+          <Clock size={15} />
+          <span>{movie?.time || "Đang cập nhật"}</span>
+        </span>
 
-        <Badge className="movie-meta-badge">
-          <Volume2 />
-          {movie?.lang || "Thuyết minh"}
-        </Badge>
+        <span className="movie-meta-sep" aria-hidden="true">
+          ·
+        </span>
 
-        <Badge className="movie-meta-badge">
-          <Clapperboard />
-          {movie?.episode_current || "Full"}
-        </Badge>
+        <span className="movie-meta-item">
+          <Volume2 size={15} />
+          <span>{movie?.lang || "Thuyết minh"}</span>
+        </span>
 
-        {movie?.imdb?.vote_count !== 0 && movie?.imdb?.vote_count && (
-          <Badge className="movie-meta-badge movie-rating">
-            <Star />
-            IMDB: {movie.imdb.vote_average} ({movie.imdb.vote_count} lượt)
-          </Badge>
+        <span className="movie-meta-sep" aria-hidden="true">
+          ·
+        </span>
+
+        <span className="movie-meta-item">
+          <Clapperboard size={15} />
+          <span>{movie?.episode_current || "Full"}</span>
+        </span>
+
+        {hasImdb && (
+          <>
+            <span className="movie-meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span className="movie-meta-item movie-meta-rating">
+              <Star size={14} />
+              <span>
+                IMDb {movie.imdb.vote_average} ({movie.imdb.vote_count})
+              </span>
+            </span>
+          </>
         )}
 
-        {movie?.tmdb?.vote_count !== 0 && movie?.tmdb?.vote_count && (
-          <Badge className="movie-meta-badge movie-rating">
-            <Star />
-            TMDB: {movie.tmdb.vote_average} ({movie.tmdb.vote_count} lượt)
-          </Badge>
+        {hasTmdb && (
+          <>
+            <span className="movie-meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span className="movie-meta-item movie-meta-rating">
+              <Star size={14} />
+              <span>
+                TMDB {movie.tmdb.vote_average} ({movie.tmdb.vote_count})
+              </span>
+            </span>
+          </>
         )}
       </div>
 
-      {/* Thể loại */}
-      <div className="movie-detail-row">
-        <span className="movie-detail-label">Thể loại:</span>{" "}
-        {movie?.category?.map((cat) => (
-          <Badge key={cat.id || cat._id} className="movie-category">
-            <Button
-              variant="link"
-              as={Link}
-              to={`/the-loai/${cat.slug}`}
-              className="text-decoration-none p-0 border-0 align-baseline fw-semibold"
-              style={{
-                fontSize: "0.8rem",
-                lineHeight: "inherit",
-                color: "#e5e5e5",
-              }}
-            >
-              {cat.name}
-            </Button>
-          </Badge>
-        ))}
-      </div>
+      {/* Bảng thông tin chi tiết */}
+      <dl className="movie-facts">
+        {movie?.category?.length > 0 && (
+          <div className="movie-fact-row">
+            <dt className="movie-detail-label">Thể loại</dt>
+            <dd className="movie-fact-value movie-tag-list">
+              {movie.category.map((cat) => (
+                <Link
+                  key={cat.id || cat._id || cat.slug}
+                  to={`/the-loai/${cat.slug}`}
+                  className="movie-category-link"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </dd>
+          </div>
+        )}
 
-      {/* Quốc gia */}
-      <div className="movie-detail-row">
-        <span className="movie-detail-label">Quốc gia:</span>{" "}
-        {movie?.country?.map((c) => (
-          <Badge key={c.id || c._id} className="movie-category">
-            <Button
-              variant="link"
-              as={Link}
-              to={`/quoc-gia/${c.slug}`}
-              className="text-decoration-none p-0 border-0 align-baseline fw-semibold"
-              style={{
-                fontSize: "0.8rem",
-                lineHeight: "inherit",
-                color: "#e5e5e5",
-              }}
-            >
-              {c.name}
-            </Button>
-          </Badge>
-        ))}
-      </div>
+        {movie?.country?.length > 0 && (
+          <div className="movie-fact-row">
+            <dt className="movie-detail-label">Quốc gia</dt>
+            <dd className="movie-fact-value movie-tag-list">
+              {movie.country.map((c) => (
+                <Link
+                  key={c.id || c._id || c.slug}
+                  to={`/quoc-gia/${c.slug}`}
+                  className="movie-category-link"
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </dd>
+          </div>
+        )}
 
-      {/* Đạo diễn */}
-      <div className="movie-detail-row">
-        <span className="movie-detail-label">Đạo diễn:</span>{" "}
-        <span>
-          {Array.isArray(movie?.director) && movie.director.length > 0
-            ? movie.director.join(", ")
-            : typeof movie?.director === "string" && movie.director.trim() !== ""
-            ? movie.director
-            : "Đang cập nhật"}
-        </span>
-      </div>
+        <div className="movie-fact-row">
+          <dt className="movie-detail-label">Đạo diễn</dt>
+          <dd className="movie-fact-value">{directorText}</dd>
+        </div>
 
-      {/* Diễn viên */}
-      <div className="movie-detail-row">
-        <span className="movie-detail-label">Diễn viên:</span>{" "}
-        <span>
-          {Array.isArray(movie?.actor) && movie.actor.length > 0
-            ? movie.actor.slice(0, 8).join(", ")
-            : typeof movie?.actor === "string" && movie.actor.trim() !== ""
-            ? movie.actor
-            : "Đang cập nhật"}
-        </span>
-      </div>
-    </>
+        <div className="movie-fact-row">
+          <dt className="movie-detail-label">Diễn viên</dt>
+          <dd className="movie-fact-value">{actorText}</dd>
+        </div>
+      </dl>
+    </div>
   );
 };
 

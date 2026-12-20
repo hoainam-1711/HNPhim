@@ -1,8 +1,7 @@
-import { Button } from "react-bootstrap";
 import { Bookmark, BookmarkCheck, Play } from "lucide-react";
 
 /**
- * Các nút hành động chính của phim: Xem Phim & Lưu Yêu Thích
+ * Các nút hành động chính của phim: Xem phim & Lưu yêu thích
  */
 const MovieDetailActions = ({
   onWatch,
@@ -12,26 +11,29 @@ const MovieDetailActions = ({
 }) => {
   return (
     <div className="movie-actions">
-      <Button
+      <button
+        type="button"
         className="movie-watch-btn"
         onClick={onWatch}
         disabled={!canWatch}
       >
-        <Play /> Xem Phim
-      </Button>
+        <Play size={18} fill="currentColor" />
+        <span>Xem phim</span>
+      </button>
 
-      <Button
-        variant="link"
-        className="movie-favorite-btn"
+      <button
+        type="button"
+        className={`movie-favorite-btn ${isFavorited ? "is-favorited" : ""}`}
+        aria-pressed={isFavorited}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
           onToggleFavorite();
         }}
       >
-        {isFavorited ? <BookmarkCheck /> : <Bookmark />}
-        <span>Lưu</span>
-      </Button>
+        {isFavorited ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
+        <span>{isFavorited ? "Đã lưu" : "Lưu yêu thích"}</span>
+      </button>
     </div>
   );
 };

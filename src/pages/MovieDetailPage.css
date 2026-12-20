@@ -1,332 +1,396 @@
 /* ==================================================
-   MOVIE DETAIL PAGE - YOUTUBE DARK STYLE
+   MOVIE DETAIL PAGE — OBSIDIAN CINEMA
 ================================================== */
+.movie-detail-page {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ambient Backdrop mờ nhẹ ở phần đầu trang */
+.movie-detail-page .movie-detail-ambient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 460px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.movie-detail-page .movie-detail-ambient-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  opacity: 0.24;
+  filter: blur(8px);
+  transform: scale(1.06);
+  display: block;
+}
+
+.movie-detail-page .movie-detail-ambient-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--bs-body-bg-rgb), 0.35) 0%,
+    rgba(var(--bs-body-bg-rgb), 0.85) 65%,
+    var(--bg-canvas) 100%
+  );
+}
+
 .movie-detail-container {
-  max-width: 1400px;
+  position: relative;
+  z-index: 1;
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+}
+
+.movie-detail-top {
+  margin-bottom: var(--space-8);
+}
+
+.movie-detail-episodes {
+  margin-top: var(--space-6);
+}
+
+/* Error State */
+.movie-detail-error {
+  margin-block: var(--space-10);
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+}
+
+.movie-detail-error-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.movie-detail-error-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 /* --------------------------------------------------
    1. POSTER SECTION (Cột trái)
 -------------------------------------------------- */
-
-.movie-poster {
+.movie-detail-page .movie-poster {
   position: relative;
   overflow: hidden;
   aspect-ratio: 2 / 3;
-  background: #181818;
-  border-radius: 10px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
 }
 
-.movie-poster img {
+.movie-detail-page .movie-poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
+  display: block;
 }
 
-.movie-quality {
+.movie-detail-page .movie-quality {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 5px 9px !important;
-  border-radius: 5px !important;
-  font-size: 0.8rem !important;
-  font-weight: 700 !important;
-  background: #ff0000 !important;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-border);
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 /* --------------------------------------------------
    2. MOVIE INFO SECTION (Cột phải)
 -------------------------------------------------- */
-
-.movie-info {
-  padding-left: 12px;
+.movie-detail-page .movie-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
 }
 
-.movie-title {
-  margin-bottom: 4px;
-  color: #fff;
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  line-height: 1.15;
+.movie-detail-page .movie-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.movie-detail-page .movie-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  line-height: 1.14;
   font-weight: 700;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.025em;
 }
 
-.movie-origin-name {
-  color: #aaa;
-  font-size: 1rem;
-  font-style: italic;
+.movie-detail-page .movie-origin-name {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  font-weight: 400;
 }
 
-/* Metadata Badges */
-.movie-metadata {
+/* Dải Metadata tinh gọn */
+.movie-detail-page .movie-meta-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-bottom: 20px;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
 }
 
-.movie-meta-badge {
+.movie-detail-page .movie-meta-item {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 9px;
-  background: #272727 !important;
-  border: 1px solid #383838;
-  border-radius: 5px;
-  color: #ddd;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
   font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.movie-detail-page .movie-meta-item svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.movie-detail-page .movie-meta-sep {
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.movie-detail-page .movie-meta-rating {
+  color: var(--text-primary);
   font-weight: 500;
 }
 
-.movie-meta-badge svg {
-  width: 15px;
-  height: 15px;
+.movie-detail-page .movie-meta-rating svg {
+  color: var(--accent);
 }
 
-.movie-rating {
-  background: #f5c518 !important;
-  border: none !important;
-  color: #000 !important;
-}
-
-/* Info Rows (Thể loại, Quốc gia, Đạo diễn, Diễn viên) */
-.movie-detail-row {
-  margin-bottom: 10px;
-  color: #ddd;
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-.movie-detail-label {
-  color: #aaa;
-  font-weight: 600;
-}
-
-.movie-category {
-  display: inline-block;
-  margin-right: 5px;
-  margin-bottom: 4px;
-  padding: 4px 8px !important;
-  background: #272727 !important;
-  border: 1px solid #3a3a3a;
-  border-radius: 4px !important;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.movie-category:hover {
-  background: #3a3a3a !important;
-}
-
-/* Action Buttons (Xem phim, Lưu) */
-.movie-actions {
+/* Bảng thông tin chi tiết */
+.movie-detail-page .movie-facts {
+  margin: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 25px 0;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.movie-watch-btn {
-  min-height: 44px;
-  padding: 0 20px !important;
-  border: none !important;
-  border-radius: 5px !important;
-  background: #ff0000 !important;
-  color: #fff !important;
-  font-size: 0.95rem !important;
-  font-weight: 700 !important;
-  transition:
-    background-color 0.2s ease,
-    transform 0.15s ease;
+.movie-detail-page .movie-fact-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
-.movie-watch-btn:hover {
-  background: #cc0000 !important;
+.movie-detail-page .movie-detail-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
-.movie-watch-btn:active {
-  transform: scale(0.97);
+.movie-detail-page .movie-fact-value {
+  margin: 0;
+  color: var(--text-secondary);
 }
 
-.movie-watch-btn:disabled {
-  background: #555 !important;
-  color: #aaa !important;
+.movie-detail-page .movie-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
-.movie-favorite-btn {
-  min-height: 44px;
-  padding: 0 14px !important;
-  border: none !important;
-  border-radius: 5px !important;
-  background: #272727 !important;
-  color: #fff !important;
+.movie-detail-page .movie-category-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.movie-favorite-btn:hover {
-  background: #3a3a3a !important;
+.movie-detail-page .movie-category-link:hover {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
-.movie-favorite-btn svg {
-  width: 19px;
-  height: 19px;
+/* Action Buttons (Xem phim, Lưu yêu thích) */
+.movie-detail-page .movie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.movie-detail-page .movie-watch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.movie-detail-page .movie-watch-btn:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.movie-detail-page .movie-watch-btn:active:not(:disabled) {
+  background-color: var(--accent-active);
+  transform: scale(0.98);
+}
+
+.movie-detail-page .movie-watch-btn:disabled {
+  background-color: var(--bg-elevated);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.movie-detail-page .movie-favorite-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.movie-detail-page .movie-favorite-btn:hover {
+  background-color: var(--bg-elevated);
+  border-color: var(--text-secondary);
+}
+
+.movie-detail-page .movie-favorite-btn.is-favorited {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent-hover);
 }
 
 /* Description Block */
-.movie-description {
-  margin-top: 20px;
-  padding: 18px;
-  background: #181818;
-  border: 1px solid #272727;
-  border-radius: 8px;
+.movie-detail-page .movie-description {
+  padding: var(--space-5);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
 }
 
-.movie-description-title {
-  margin-bottom: 8px;
-  color: #fff;
+.movie-detail-page .movie-description-title {
+  margin: 0 0 var(--space-3);
+  color: var(--text-primary);
+  font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 600;
 }
 
-.movie-description-title::before {
-  content: "";
-  display: inline-block;
-  width: 4px;
-  height: 18px;
-  margin-right: 8px;
-  vertical-align: -3px;
-  background: #ff0000;
-  border-radius: 2px;
-}
-
-.movie-description-text {
+.movie-detail-page .movie-description-text {
   margin: 0;
-  color: #aaa;
-  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
   line-height: 1.7;
 }
 
-.movie-description-text * {
-  font-family: inherit !important;
-  font-size: inherit !important;
-  text-wrap: inherit !important;
-  font-weight: inherit !important;
+.movie-detail-page .movie-description-text p:last-child {
+  margin-bottom: 0;
 }
 
-/* Giới hạn 2 dòng khi đang ở trạng thái thu gọn */
-.movie-description-text.collapsed {
+.movie-detail-page .movie-description-text.collapsed {
   display: -webkit-box;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-/* Nút Xem thêm / Thu gọn */
-.btn-toggle-desc {
-  padding: 0 !important;
-  margin-top: 6px;
-  color: #aaa !important;
+.movie-detail-page .btn-toggle-desc {
+  margin-top: var(--space-3);
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--accent-hover);
   font-size: 0.85rem;
-  text-decoration: none !important;
-  font-weight: 600;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.btn-toggle-desc:hover {
-  color: #fff !important;
-}
-
-/* --------------------------------------------------
-   3. EPISODES & SERVER CARD SECTION
--------------------------------------------------- */
-
-.episode-card {
-  background: #181818 !important;
-  border: 1px solid #272727 !important;
-  border-radius: 8px !important;
-  overflow: hidden;
-}
-
-.episode-header {
-  padding: 15px 18px !important;
-  background: #181818 !important;
-  border-bottom: 1px solid #272727 !important;
-}
-
-.episode-title {
-  margin: 0;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.episode-title::before {
-  content: "";
-  display: inline-block;
-  width: 4px;
-  height: 17px;
-  margin-right: 8px;
-  vertical-align: -3px;
-  background: #ff0000;
-  border-radius: 2px;
-}
-
-.server-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.server-btn {
-  border-radius: 5px !important;
-  font-size: 0.8rem !important;
-  font-weight: 500 !important;
-}
-
-.server-btn.active {
-  background: #ff0000 !important;
-  border-color: #ff0000 !important;
-  color: #fff !important;
+.movie-detail-page .btn-toggle-desc:hover {
+  color: var(--text-primary);
 }
 
 /* ==================================================
    RESPONSIVE (MOBILE / TABLET)
 ================================================== */
-
 @media (max-width: 767.98px) {
-  .movie-info {
-    padding-left: 12px;
+  .movie-detail-container {
+    padding-top: var(--space-6);
   }
 
-  .movie-title {
-    font-size: 1.6rem;
+  .movie-detail-page .movie-poster {
+    max-width: 240px;
+    margin-inline: auto;
   }
 
-  .movie-poster {
-    max-width: 280px;
-    margin: 0 auto;
+  .movie-detail-page .movie-fact-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
   }
 
-  .movie-actions {
-    margin: 20px 0;
+  .movie-detail-page .movie-watch-btn {
+    flex: 1 1 auto;
   }
 
-  .movie-watch-btn {
-    flex: 1;
-  }
-
-  .movie-favorite-btn {
-    padding: 0 12px !important;
-  }
-
-  .movie-description {
-    margin-top: 15px;
+  .movie-detail-page .movie-description {
+    padding: var(--space-4);
   }
 }

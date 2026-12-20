@@ -1,6 +1,6 @@
 import "./MovieDetailPage.css";
 import { useParams } from "react-router-dom";
-import { Badge, Col, Container, Row } from "react-bootstrap";
+import { Col, Row } from "react-bootstrap";
 import { useFavorites } from "@/features/favorites";
 import Loading from "@/core/components/ui/Loading";
 import SEO from "@/core/components/ui/SEO";
@@ -37,13 +37,19 @@ const MovieDetailPage = () => {
 
   if (error) {
     return (
-      <div className="text-white text-center py-5">
-        Lỗi: {error.message || "Không thể tải thông tin phim"}
+      <div className="app-container movie-detail-error" role="alert">
+        <p className="movie-detail-error-title">
+          Không thể tải thông tin phim
+        </p>
+        {error.message && (
+          <p className="movie-detail-error-desc">{error.message}</p>
+        )}
       </div>
     );
   }
 
   const posterSrc = getImageSrc(movie?.poster_url || movie?.thumb_url);
+  const backdropSrc = getImageSrc(movie?.thumb_url || movie?.poster_url);
 
   return (
     <>
@@ -54,37 +60,46 @@ const MovieDetailPage = () => {
         url={`/chi-tiet/${movie?.slug}`}
       />
 
-      <div>
-        <Container fluid className="movie-detail-container py-4">
+      <div className="movie-detail-page">
+        {/* Ambient Backdrop mờ nhẹ hòa vào nền canvas */}
+        <div className="movie-detail-ambient" aria-hidden="true">
+          <img
+            src={backdropSrc}
+            alt=""
+            className="movie-detail-ambient-img"
+            onError={handleImgError}
+          />
+          <div className="movie-detail-ambient-scrim" />
+        </div>
+
+        <div className="app-container movie-detail-container">
           {/* TOP SECTION: Poster & Thông tin chi tiết */}
-          <Row className="g-4 mb-5">
+          <Row className="g-4 g-lg-5 movie-detail-top">
             {/* Poster Phim (Cột trái) */}
-            <Col xs={12} md={5} lg={4} xl={3}>
+            <Col xs={12} md={4} lg={3}>
               <div className="movie-poster">
                 <img
                   src={posterSrc}
-                  alt={movie?.name}
+                  alt={movie?.name || "Poster phim"}
                   onError={handleImgError}
                 />
 
                 {movie?.quality && (
-                  <Badge className="movie-quality">{movie.quality}</Badge>
+                  <span className="movie-quality">{movie.quality}</span>
                 )}
               </div>
             </Col>
 
             {/* Thông tin Phim (Cột phải) */}
-            <Col className="movie-info">
-              <div>
-                <MovieDetailInfo movie={movie} />
+            <Col xs={12} md={8} lg={9} className="movie-info">
+              <MovieDetailInfo movie={movie} />
 
-                <MovieDetailActions
-                  onWatch={() => handleWatchMovie(firstEpisode)}
-                  isFavorited={favorited}
-                  onToggleFavorite={() => toggleFavorite(movie)}
-                  canWatch={Boolean(firstEpisode)}
-                />
-              </div>
+              <MovieDetailActions
+                onWatch={() => handleWatchMovie(firstEpisode)}
+                isFavorited={favorited}
+                onToggleFavorite={() => toggleFavorite(movie)}
+                canWatch={Boolean(firstEpisode)}
+              />
 
               {/* Mô tả Nội dung phim */}
               <MovieDescription content={movie?.content} />
@@ -92,15 +107,17 @@ const MovieDetailPage = () => {
           </Row>
 
           {/* BOTTOM SECTION: Danh Sách Server & Tập Phim Hợp Nhất */}
-          <EpisodeSelector
-            pageType="detail"
-            episodesList={episodesList}
-            selectedServer={selectedServer}
-            onSelectServer={setSelectedServer}
-            serverData={serverData}
-            handleWatchMovie={handleWatchMovie}
-          />
-        </Container>
+          <div className="movie-detail-episodes">
+            <EpisodeSelector
+              pageType="detail"
+              episodesList={episodesList}
+              selectedServer={selectedServer}
+              onSelectServer={setSelectedServer}
+              serverData={serverData}
+              handleWatchMovie={handleWatchMovie}
+            />
+          </div>
+        </div>
       </div>
     </>
   );

@@ -1,6 +1,5 @@
 import "./EpisodeSelector.css";
 import { useState, useMemo, useEffect, memo } from "react";
-import { Button, Card, Col, Row } from "react-bootstrap";
 import { EPISODES_PER_CHUNK } from "../utils/playerConstants";
 
 /**
@@ -9,19 +8,20 @@ import { EPISODES_PER_CHUNK } from "../utils/playerConstants";
  */
 const EpisodeItem = memo(function EpisodeItem({ ep, isSelected, onSelect }) {
   return (
-    <Button
-      variant="link"
+    <button
+      type="button"
       className={`episode-item ${isSelected ? "active" : ""}`}
-      onClick={() => onSelect(ep)}
+      aria-current={isSelected ? "true" : undefined}
+      onClick={() => onSelect?.(ep)}
     >
       {ep.name}
-    </Button>
+    </button>
   );
 });
 
 /**
  * 2. EpisodeSelector
- * Component hợp nhất quản lý cả:
+ * Component hợp nhất quản lý:
  * - Danh sách Server tabs
  * - Phân trang nhóm tập (Chunking 100 tập/nhóm)
  * - Lưới tập phim với khả năng highlight tập đang xem
@@ -65,6 +65,13 @@ export const EpisodeSelector = ({
     return chunks;
   }, [effectiveServerData]);
 
+  // Reset chunk nếu chuyển server có ít nhóm hơn
+  useEffect(() => {
+    if (selectedChunkIndex >= episodeChunks.length && episodeChunks.length > 0) {
+      setSelectedChunkIndex(0);
+    }
+  }, [episodeChunks.length, selectedChunkIndex]);
+
   // Đồng bộ tab phân đoạn với tập đang xem
   useEffect(() => {
     if (!currentEpSlug || !episodeChunks.length) return;
@@ -83,9 +90,7 @@ export const EpisodeSelector = ({
   // Render phần nội dung tập phim (chunk tabs + grid tập)
   const renderEpisodeContent = () => {
     if (!effectiveServerData?.length) {
-      return (
-        <p className="text-secondary mb-0">Chưa có danh sách tập phim.</p>
-      );
+      return <p className="episode-empty">Chưa có danh sách tập phim.</p>;
     }
 
     const currentChunkEpisodes =
@@ -95,25 +100,24 @@ export const EpisodeSelector = ({
       <div className={`episode-selector ${pageType}`}>
         {/* Tab chọn khoảng tập */}
         {episodeChunks.length > 1 && (
-          <div className="episode-chunk-list custom-scrollbar-h">
+          <div className="episode-chunk-list">
             {episodeChunks.map((chunk, idx) => (
-              <Button
+              <button
                 key={idx}
-                size="sm"
-                variant="link"
+                type="button"
                 className={`episode-chunk-btn ${
                   selectedChunkIndex === idx ? "active" : ""
                 }`}
                 onClick={() => setSelectedChunkIndex(idx)}
               >
                 {chunk.label}
-              </Button>
+              </button>
             ))}
           </div>
         )}
 
         {/* Lưới danh sách các tập phim */}
-        <div className="episode-list custom-scrollbar">
+        <div className="episode-list">
           {currentChunkEpisodes.map((ep, idx) => {
             const isSelected =
               Boolean(currentEpSlug) &&
@@ -133,71 +137,66 @@ export const EpisodeSelector = ({
     );
   };
 
-  // 1. GIAO DIỆN CHO MOVIE DETAIL PAGE (Bọc Card + Header Server buttons)
+  // 1. GIAO DIỆN CHO MOVIE DETAIL PAGE
   if (pageType === "detail") {
     if (!episodesList || episodesList.length === 0) return null;
 
     return (
-      <Row className="mt-4">
-        <Col xs={12}>
-          <Card className="episode-card text-white">
-            <Card.Header className="episode-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-              <h5 className="episode-title">Danh sách tập / Server</h5>
+      <section className="episode-panel" aria-label="Danh sách tập phim">
+        <div className="episode-panel-header">
+          <h2 className="episode-panel-title">Danh sách tập</h2>
 
-              {episodesList.length > 1 && (
-                <div className="server-buttons">
-                  {episodesList.map((server, idx) => (
-                    <Button
-                      key={idx}
-                      size="sm"
-                      variant={
-                        selectedServer === idx ? "danger" : "outline-secondary"
-                      }
-                      className={`server-btn ${
-                        selectedServer === idx ? "active" : ""
-                      }`}
-                      onClick={() => onSelectServer?.(idx)}
-                    >
-                      {server.server_name || `Server ${idx + 1}`}
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </Card.Header>
-            <Card.Body>{renderEpisodeContent()}</Card.Body>
-          </Card>
-        </Col>
-      </Row>
+          {episodesList.length > 1 && (
+            <div className="server-buttons" role="tablist" aria-label="Chọn server">
+              {episodesList.map((server, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedServer === idx}
+                  className={`server-btn ${selectedServer === idx ? "active" : ""}`}
+                  onClick={() => onSelectServer?.(idx)}
+                >
+                  {server.server_name || `Server ${idx + 1}`}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="episode-panel-body">{renderEpisodeContent()}</div>
+      </section>
     );
   }
 
-  // 2. GIAO DIỆN CHO WATCH PAGE (Header Sidebar + Server Buttons)
+  // 2. GIAO DIỆN CHO WATCH PAGE
   if (pageType === "watch") {
     return (
       <>
         <div className="watch-sidebar-header">
-          <h6 className="watch-sidebar-title">Danh sách tập</h6>
+          <h2 className="watch-sidebar-title">Danh sách tập</h2>
 
           {episodesList.length > 1 && (
-            <div className="watch-server-list">
+            <div className="watch-server-list" role="tablist" aria-label="Chọn server">
               {episodesList.map((server, idx) => (
-                <Button
+                <button
                   key={idx}
-                  size="sm"
-                  variant="link"
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedServer === idx}
                   className={`watch-server-btn ${
                     selectedServer === idx ? "active" : ""
                   }`}
                   onClick={() => onSelectServer?.(idx)}
                 >
                   {server.server_name || `Server ${idx + 1}`}
-                </Button>
+                </button>
               ))}
             </div>
           )}
         </div>
 
-        <div className="p-3 overflow-hidden">{renderEpisodeContent()}</div>
+        <div className="watch-sidebar-body">{renderEpisodeContent()}</div>
       </>
     );
   }
@@ -208,19 +207,14 @@ export const EpisodeSelector = ({
       {episodesList.length > 1 && (
         <div className="server-buttons mb-3">
           {episodesList.map((server, idx) => (
-            <Button
+            <button
               key={idx}
-              size="sm"
-              variant={
-                selectedServer === idx ? "danger" : "outline-secondary"
-              }
-              className={`server-btn ${
-                selectedServer === idx ? "active" : ""
-              }`}
+              type="button"
+              className={`server-btn ${selectedServer === idx ? "active" : ""}`}
               onClick={() => onSelectServer?.(idx)}
             >
               {server.server_name || `Server ${idx + 1}`}
-            </Button>
+            </button>
           ))}
         </div>
       )}
