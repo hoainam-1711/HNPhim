@@ -1,24 +1,41 @@
-import { Container, Spinner } from "react-bootstrap";
+import { Spinner } from "react-bootstrap";
 
-const Loading = () => {
+/**
+ * Loading
+ * Hỗ trợ hiển thị toàn màn hình (mặc định, giữ tương thích ngược) hoặc gọn trong khối (inline)
+ *
+ * @param {Object} props
+ * @param {boolean} [props.fullScreen=true] - Chiếm toàn bộ chiều cao viewport
+ * @param {boolean} [props.inline=false] - Chế độ gọn trong container (ưu tiên hơn fullScreen)
+ * @param {string} [props.label="Đang tải..."] - Chữ mô tả trạng thái tải
+ * @param {string} [props.className=""] - Class CSS bổ sung
+ */
+const Loading = ({
+  fullScreen = true,
+  inline = false,
+  label = "Đang tải...",
+  className = "",
+}) => {
+  const isInline = inline || !fullScreen;
+  const spinnerSize = isInline
+    ? { width: "2rem", height: "2rem", borderWidth: "0.2rem" }
+    : { width: "3rem", height: "3rem", borderWidth: "0.25rem" };
+
   return (
     <div
-      className="d-flex align-items-center justify-content-center min-vh-100 w-100"
-      style={{ background: "#0f0f0f" }}
+      className={`app-loading ${
+        isInline ? "app-loading--inline" : "app-loading--fullscreen"
+      } ${className}`.trim()}
+      role="status"
+      aria-live="polite"
     >
-      <Container className="text-center">
-        <Spinner
-          animation="border"
-          variant="danger"
-          role="status"
-          style={{ width: "3.5rem", height: "3.5rem", borderWidth: "0.3rem" }}
-        >
-          <span className="visually-hidden">Loading...</span>
-        </Spinner>
-        <div className="mt-3 text-white-50 fs-5 fw-light tracking-wider">
-          Đang tải...
-        </div>
-      </Container>
+      <Spinner
+        animation="border"
+        className="app-loading-spinner"
+        style={spinnerSize}
+        aria-hidden="true"
+      />
+      {label && <span className="app-loading-text">{label}</span>}
     </div>
   );
 };
