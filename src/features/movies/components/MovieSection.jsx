@@ -1,15 +1,32 @@
 import "./MovieSection.css";
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import MovieCard from "./MovieCard";
 
 const MovieSection = ({ title, type, movies = [] }) => {
   const scrollRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollButtons = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const maxScrollLeft = el.scrollWidth - el.clientWidth;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(maxScrollLeft - el.scrollLeft > 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollButtons();
+    window.addEventListener("resize", updateScrollButtons);
+    return () => window.removeEventListener("resize", updateScrollButtons);
+  }, [movies.length, updateScrollButtons]);
 
   const handleScroll = (direction) => {
     if (scrollRef.current) {
-      const scrollAmount = scrollRef.current.clientWidth * 0.75;
+      const scrollAmount = scrollRef.current.clientWidth * 0.85;
       scrollRef.current.scrollBy({
         left: direction === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth",
@@ -30,16 +47,22 @@ const MovieSection = ({ title, type, movies = [] }) => {
 
       {/* Khung bao bọc danh sách + 2 nút điều hướng */}
       <div className="movie-carousel-wrapper">
-        <button
-          type="button"
-          className="carousel-btn carousel-btn-prev"
-          onClick={() => handleScroll("left")}
-          aria-label="Cuộn sang trái"
-        >
-          <ChevronLeft size={18} />
-        </button>
+        {canScrollLeft && (
+          <button
+            type="button"
+            className="carousel-btn carousel-btn-prev"
+            onClick={() => handleScroll("left")}
+            aria-label="Cuộn sang trái"
+          >
+            <ChevronLeft size={18} />
+          </button>
+        )}
 
-        <div className="movie-list-container" ref={scrollRef}>
+        <div
+          className="movie-list-container"
+          ref={scrollRef}
+          onScroll={updateScrollButtons}
+        >
           {movies.map((movie) => (
             <div key={movie._id || movie.slug} className="movie-item">
               <Link
@@ -52,14 +75,16 @@ const MovieSection = ({ title, type, movies = [] }) => {
           ))}
         </div>
 
-        <button
-          type="button"
-          className="carousel-btn carousel-btn-next"
-          onClick={() => handleScroll("right")}
-          aria-label="Cuộn sang phải"
-        >
-          <ChevronRight size={18} />
-        </button>
+        {canScrollRight && (
+          <button
+            type="button"
+            className="carousel-btn carousel-btn-next"
+            onClick={() => handleScroll("right")}
+            aria-label="Cuộn sang phải"
+          >
+            <ChevronRight size={18} />
+          </button>
+        )}
       </div>
     </section>
   );

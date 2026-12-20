@@ -1,4 +1,3 @@
-import { Container } from "react-bootstrap";
 import { useHomeMovies, HeroSection, MovieSection } from "@/features/movies";
 import Loading from "@/core/components/ui/Loading";
 import SEO from "@/core/components/ui/SEO";
@@ -22,14 +21,17 @@ const MOVIE_TITLES = {
 };
 
 const HomePage = () => {
-  const { data, loading, error } = useHomeMovies(MOVIE_TYPES, 6);
+  const { data, loading, error } = useHomeMovies(MOVIE_TYPES, 12);
 
   if (loading) return <Loading />;
 
   if (error) {
     return (
-      <div className="text-white text-center py-5">
-        Lỗi: {error.message || "Không thể tải danh sách phim"}
+      <div className="app-container py-5 text-center" role="alert">
+        <p className="mb-1 fw-semibold">Không thể tải danh sách phim</p>
+        {error.message && (
+          <p className="mb-0 text-secondary">{error.message}</p>
+        )}
       </div>
     );
   }
@@ -49,7 +51,7 @@ const HomePage = () => {
         url="/"
       />
 
-      <Container fluid className="px-3 px-md-4 py-2 home-container">
+      <div className="app-container py-4 home-container">
         {/* HERO SECTION */}
         {heroMovies.length > 0 && (
           <HeroSection movies={heroMovies.slice(0, 6)} />
@@ -67,7 +69,7 @@ const HomePage = () => {
             />
           );
         })}
-      </Container>
+      </div>
     </>
   );
 };
