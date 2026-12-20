@@ -1,5 +1,6 @@
 import "./MovieFilter.css";
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Check,
   ChevronDown,
@@ -62,6 +63,7 @@ export const MovieFilter = ({
   onReset,
   onRemoveFilter,
 }) => {
+  const shouldReduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(() => ({
     category: filters.category || [],
@@ -278,8 +280,20 @@ export const MovieFilter = ({
       </div>
 
       {/* Bảng chọn tiêu chí lọc */}
-      {isOpen && (
-        <div className="movie-filter-panel">
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            className="movie-filter-panel-shell"
+            initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+            }
+          >
+            <div className="movie-filter-panel">
           {/* Thể loại (Multi-select) */}
           {showCategoryFilter && (
             <div className="movie-filter-group">
@@ -522,7 +536,9 @@ export const MovieFilter = ({
             </button>
           </div>
         </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

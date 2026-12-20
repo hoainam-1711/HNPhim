@@ -1,5 +1,4 @@
 import { useParams } from "react-router-dom";
-import { Col, Container, Row } from "react-bootstrap";
 import {
   useMovieCatalog,
   useCatalogFilters,
@@ -134,19 +133,15 @@ const MovieCatalogPage = ({ mode = "type" }) => {
         }
       />
 
-      <Container className="pt-3">
-        {!loading && !error && totalPages > 1 && (
-          <Row>
-            <Col>
-              <CustomPagination
-                page={page}
-                totalPages={totalPages}
-                setPage={setPage}
-              />
-            </Col>
-          </Row>
-        )}
-      </Container>
+      {!loading && !error && totalPages > 1 && (
+        <div className="app-container">
+          <CustomPagination
+            page={page}
+            totalPages={totalPages}
+            setPage={setPage}
+          />
+        </div>
+      )}
     </>
   );
 };

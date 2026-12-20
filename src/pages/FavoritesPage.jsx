@@ -1,5 +1,4 @@
-import { useSearchParams } from "react-router-dom";
-import { Col, Container, Row } from "react-bootstrap";
+import { Link, useSearchParams } from "react-router-dom";
 import { useFavorites } from "@/features/favorites";
 import { MovieList } from "@/features/movies";
 import { usePagination } from "@/core/hooks";
@@ -35,22 +34,34 @@ const FavoritesPage = () => {
         robots="noindex, nofollow"
       />
 
-      <MovieList movies={paginatedItems} msg={"Phim Yêu Thích"} />
+      <MovieList
+        movies={paginatedItems}
+        msg="Phim yêu thích"
+        emptySlot={
+          <div className="movie-list-state">
+            <p className="movie-list-state-title">
+              Chưa có phim nào trong danh sách yêu thích
+            </p>
+            <p className="movie-list-state-desc">
+              Bấm biểu tượng lưu trên poster hoặc trang chi tiết để giữ lại các
+              bộ phim muốn xem sau.
+            </p>
+            <Link to="/loai/phim-moi" className="movie-list-state-cta">
+              Khám phá phim mới
+            </Link>
+          </div>
+        }
+      />
 
-      <Container className="pt-3">
-        {/* Điều khiển phân trang */}
-        {totalPages > 1 && (
-          <Row>
-            <Col>
-              <CustomPagination
-                page={page}
-                totalPages={totalPages}
-                setPage={handlePageChange}
-              />
-            </Col>
-          </Row>
-        )}
-      </Container>
+      {totalPages > 1 && (
+        <div className="app-container">
+          <CustomPagination
+            page={page}
+            totalPages={totalPages}
+            setPage={handlePageChange}
+          />
+        </div>
+      )}
     </>
   );
 };
