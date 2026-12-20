@@ -1,547 +1,284 @@
 /* ==================================================
-   WATCH PAGE
+   WATCH PAGE — THEATER FOCUS
 ================================================== */
-
 .watch-page {
-  min-height: calc(100vh - 64px);
-
-  background: #0f0f0f;
-  color: #fff;
+  min-height: calc(100vh - var(--navbar-height));
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
 .watch-container {
-  width: 100%;
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-10);
+}
 
-  /*
-    Không để Bootstrap Container giới hạn 1140px.
-    Chỉ chừa khoảng 24px hai bên.
-  */
-  max-width: 1500px;
+/* Error box */
+.watch-error-box {
+  margin-block: var(--space-10);
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+}
 
-  margin: 0 auto;
+.watch-error-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
 
-  padding-left: 24px !important;
-  padding-right: 24px !important;
-  padding-bottom: 40px;
+.watch-error-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 /* ==================================================
-   TITLE
+   HEADING
 ================================================== */
-
 .watch-heading {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-4);
 }
 
 .watch-title {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
 
-  color: #ff0000;
+.watch-title-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
 
-  font-size: 1.15rem;
-  font-weight: bold;
+.watch-back-icon {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition:
+    transform var(--duration-fast) var(--ease-out-expo),
+    color var(--duration-fast) var(--ease-standard);
+}
 
-  line-height: 1.4;
+.watch-title-link:hover {
+  color: var(--accent-hover);
+}
+
+.watch-title-link:hover .watch-back-icon {
+  color: var(--accent-hover);
+  transform: translateX(-2px);
 }
 
 .watch-episode {
-  margin-left: 8px;
-
-  color: #aaa;
-
-  font-size: 0.95rem;
-  font-weight: 400;
-}
-
-.watch-episode::before {
-  content: "•";
-
-  margin-right: 8px;
-
-  color: #666;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
 }
 
 /* ==================================================
    MAIN LAYOUT
 ================================================== */
-
 .watch-layout {
-  --bs-gutter-x: 14px;
-  --bs-gutter-y: 14px;
-
   align-items: stretch;
 }
 
-.watch-video-col {
-  min-width: 0;
-}
-
+.watch-video-col,
 .watch-sidebar-col {
   min-width: 0;
 }
 
 /* ==================================================
-   VIDEO
+   VIDEO FRAME & MODE BAR
 ================================================== */
-
 .watch-player-wrapper {
   width: 100%;
-
-  background: #000;
-
-  border-radius: 6px;
-
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
 .watch-player-wrapper > * {
   width: 100%;
 }
 
-/* Embed */
-
 .watch-embed {
   width: 100%;
-
   aspect-ratio: 16 / 9;
-
-  background: #000;
+  background-color: var(--bg-canvas);
 }
 
 .watch-embed iframe {
   display: block;
-
   width: 100%;
   height: 100%;
-
   border: 0;
 }
-
-/* Error */
 
 .watch-player-error {
   width: 100%;
   aspect-ratio: 16 / 9;
-
   display: flex;
   flex-direction: column;
-
   align-items: center;
   justify-content: center;
-
-  gap: 12px;
-
-  background: #181818;
-
-  color: #777;
-
+  gap: var(--space-3);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
   text-align: center;
+  padding: var(--space-6);
 }
 
 .watch-player-error p {
   margin: 0;
-
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
 /* Player mode switcher (M3U8 / Embed fallback) */
-
 .watch-player-mode-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-
-  margin-top: 10px;
-  padding: 8px 12px;
-
-  background: #181818;
-  border: 1px solid #272727;
-  border-radius: 6px;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
 }
 
 .watch-player-mode-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .watch-player-mode-label {
-  color: #aaa;
+  color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 500;
-  margin-right: 2px;
+  margin-right: var(--space-1);
 }
 
 .watch-player-fallback-note {
-  color: #ffc107;
-  font-size: 0.78rem;
+  color: var(--accent-hover);
+  font-size: 0.8rem;
 }
 
 /* ==================================================
-   SIDEBAR
+   SIDEBAR & SERVER BUTTONS
 ================================================== */
-
 .watch-sidebar {
   height: 100%;
-
   display: flex;
   flex-direction: column;
-
-  background: #181818;
-
-  border: 1px solid #272727;
-
-  border-radius: 7px;
-
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
-/* Header */
-
 .watch-sidebar-header {
   display: flex;
-  justify-content: space-between;
-
-  padding: 12px 12px 10px;
-
-  background: #181818;
-
-  border-bottom: 1px solid #303030;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .watch-sidebar-title {
-  display: flex;
-  align-items: center;
-
-  gap: 7px;
-
-  margin: 0 0 10px;
-
-  color: #fff;
-
-  font-size: 0.95rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
   font-weight: 600;
+  color: var(--text-primary);
 }
-
-.watch-sidebar-title::before {
-  content: "";
-
-  display: inline-block;
-
-  width: 4px;
-  height: 17px;
-
-  margin-right: 8px;
-
-  vertical-align: -3px;
-
-  background: #ff0000;
-
-  border-radius: 2px;
-}
-
-/* ==================================================
-   SERVER
-================================================== */
 
 .watch-server-list {
   display: flex;
   flex-wrap: wrap;
-
-  gap: 5px;
+  gap: var(--space-2);
 }
 
 .watch-server-btn {
-  min-height: 29px;
-
-  padding: 4px 9px !important;
-
-  background: #272727 !important;
-
-  border: 1px solid #3a3a3a !important;
-  border-radius: 4px !important;
-
-  color: #ccc !important;
-
-  font-size: 0.72rem !important;
-  font-weight: 500 !important;
-
-  text-decoration: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 var(--space-3);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .watch-server-btn:hover {
-  background: #333 !important;
-
-  color: #fff !important;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .watch-server-btn.active {
-  background: #ff0000 !important;
-
-  border-color: #ff0000 !important;
-
-  color: #fff !important;
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
 }
-
-/* ==================================================
-   SIDEBAR BODY
-================================================== */
 
 .watch-sidebar-body {
   flex: 1;
-
   min-height: 0;
-
-  padding: 10px;
+  padding: var(--space-4);
 }
 
 /* ==================================================
-   EPISODE SELECTOR
+   RESPONSIVE
 ================================================== */
-
-.watch-sidebar-body .episode-selector {
-  width: 100%;
-}
-
-/* Nhóm tập */
-
-.watch-sidebar-body .episode-chunk-list {
-  display: flex;
-  flex-wrap: wrap;
-
-  gap: 5px;
-
-  margin-bottom: 10px;
-  padding-bottom: 10px;
-
-  border-bottom: 1px solid #303030;
-}
-
-.watch-sidebar-body .episode-chunk-btn {
-  min-height: 29px;
-
-  padding: 4px 8px !important;
-
-  background: #272727 !important;
-
-  border: 1px solid #3a3a3a !important;
-
-  border-radius: 4px !important;
-
-  color: #ccc !important;
-
-  font-size: 0.7rem !important;
-}
-
-.watch-sidebar-body .episode-chunk-btn:hover {
-  background: #333 !important;
-}
-
-.watch-sidebar-body .episode-chunk-btn.active {
-  background: #ff0000 !important;
-
-  border-color: #ff0000 !important;
-
-  color: #fff !important;
-}
-
-/* Danh sách tập */
-
-.watch-sidebar-body .episode-list {
-  display: grid;
-
-  grid-template-columns: repeat(auto-fill, 1fr);
-
-  gap: 5px;
-
-  max-height: calc(100vh - 260px);
-
-  overflow-y: auto;
-
-  padding-right: 3px;
-}
-
-/* Button tập */
-
-.watch-sidebar-body .episode-item {
-  width: 100%;
-
-  min-height: 34px;
-
-  padding: 4px 3px !important;
-
-  display: flex !important;
-
-  align-items: center;
-  justify-content: center;
-
-  background: #222 !important;
-
-  border: 1px solid #383838 !important;
-
-  border-radius: 4px !important;
-
-  color: #ddd !important;
-
-  font-size: 0.72rem !important;
-  font-weight: 500 !important;
-
-  white-space: nowrap;
-
-  text-decoration: none !important;
-
-  transition: 0.15s ease;
-}
-
-.watch-sidebar-body .episode-item:hover {
-  background: #333 !important;
-
-  border-color: #555 !important;
-
-  color: #fff !important;
-}
-
-.watch-sidebar-body .episode-item.active {
-  background: #ff0000 !important;
-
-  border-color: #ff0000 !important;
-
-  color: #fff !important;
-
-  font-weight: 700 !important;
-}
-
-/* ==================================================
-   SCROLLBAR
-================================================== */
-
-.watch-sidebar-body .episode-list::-webkit-scrollbar {
-  width: 5px;
-}
-
-.watch-sidebar-body .episode-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.watch-sidebar-body .episode-list::-webkit-scrollbar-thumb {
-  background: #444;
-
-  border-radius: 10px;
-}
-
-.watch-sidebar-body .episode-list::-webkit-scrollbar-thumb:hover {
-  background: #666;
-}
-
-/* ==================================================
-   LARGE SCREEN
-================================================== */
-
-@media (min-width: 1200px) {
+@media (max-width: 767.98px) {
   .watch-container {
-    max-width: 1500px;
-  }
-
-  /*
-    Video lớn hơn.
-    Sidebar cố định khoảng 320px.
-  */
-
-  .watch-video-col {
-    flex: 1;
-    width: auto;
-  }
-
-  .watch-sidebar-col {
-    flex: 0 0 320px;
-    max-width: 320px;
-  }
-}
-
-/* ==================================================
-   VERY LARGE SCREEN
-================================================== */
-
-@media (min-width: 1500px) {
-  .watch-container {
-    max-width: 1550px;
-  }
-
-  .watch-sidebar-col {
-    flex-basis: 330px;
-    max-width: 330px;
-  }
-}
-
-/* ==================================================
-   TABLET
-================================================== */
-
-@media (max-width: 1199.98px) {
-  .watch-container {
-    max-width: 100%;
-
-    padding-left: 16px !important;
-    padding-right: 16px !important;
-  }
-}
-
-/* ==================================================
-   MOBILE
-================================================== */
-
-@media (max-width: 991.98px) {
-  .watch-container {
-    padding-left: 12px !important;
-    padding-right: 12px !important;
-  }
-
-  .watch-sidebar {
-    margin-top: 0;
-  }
-
-  .watch-sidebar-body .episode-list {
-    max-height: 350px;
-
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  }
-}
-
-@media (max-width: 575.98px) {
-  .watch-container {
-    padding-top: 10px;
-  }
-
-  .watch-title {
-    font-size: 1rem;
-  }
-
-  .watch-episode {
-    margin-left: 0;
-    margin-top: 2px;
-    font-size: 0.85rem;
-  }
-
-  .watch-episode::before {
-    margin-left: 8px;
+    padding-top: var(--space-4);
   }
 
   .watch-player-wrapper {
-    border-radius: 4px;
+    border-radius: var(--radius-md);
   }
 
   .watch-sidebar {
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
-  .watch-sidebar-body .episode-list {
-    grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
-
-    max-height: 300px;
+  .watch-sidebar-header,
+  .watch-sidebar-body {
+    padding: var(--space-3);
   }
 }

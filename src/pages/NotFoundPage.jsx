@@ -1,40 +1,9 @@
+import "./NotFoundPage.css";
 import { useRef } from "react";
-import { Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import SEO from "@/core/components/ui/SEO";
 import { usePongGame, CANVAS_SIZE } from "./usePongGame";
-
-const styles = {
-  body: {
-    margin: 0,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  container: {
-    display: "flex",
-    alignItems: "center",
-    flexDirection: "column",
-    width: "min(50vh, 50%)",
-  },
-  canvas: {
-    display: "block",
-    borderRadius: "4px",
-    overflow: "hidden",
-    width: "88%",
-    marginTop: "auto",
-    boxShadow: "0 0 20px rgba(0, 0, 0, 0.2)",
-  },
-  score: {
-    marginTop: "10px",
-    fontSize: "15px",
-  },
-  msg: {
-    textAlign: "center",
-    lineHeight: 1.5,
-    marginTop: "20px",
-  },
-};
 
 export const NotFoundPage = () => {
   const canvasRef = useRef(null);
@@ -47,32 +16,38 @@ export const NotFoundPage = () => {
         description="Không tìm thấy trang, đường dẫn sai hoặc lỗi."
       />
 
-      <div style={styles.body}>
-        <div style={styles.container}>
-          <p style={styles.msg}>404 NOT FOUND</p>
-          <canvas
-            ref={canvasRef}
-            width={CANVAS_SIZE}
-            height={CANVAS_SIZE}
-            style={styles.canvas}
-          />
-          <div style={styles.score}>
-            day {score.day} | night {score.night}
+      <section className="app-container not-found-page">
+        <div className="not-found-card">
+          <span className="not-found-code">404</span>
+          <h1 className="not-found-heading">Không tìm thấy trang</h1>
+
+          <div className="not-found-canvas-frame">
+            <canvas
+              ref={canvasRef}
+              width={CANVAS_SIZE}
+              height={CANVAS_SIZE}
+              className="not-found-canvas"
+            />
           </div>
-          <p style={styles.msg}>
-            Trang bạn đang tìm kiếm không tồn tại. Vui lòng kiểm tra đường dẫn
-            hoặc quay về trang chủ
+
+          <div className="not-found-score" aria-live="off">
+            <span>day {score.day}</span>
+            <span className="not-found-score-sep" aria-hidden="true">
+              ·
+            </span>
+            <span>night {score.night}</span>
+          </div>
+
+          <p className="not-found-msg">
+            Đường dẫn bạn truy cập không tồn tại hoặc đã bị thay đổi.
           </p>
-          <Button
-            variant="link"
-            style={{ textDecoration: "none" }}
-            as={Link}
-            to={"/"}
-          >
-            Về trang chủ
-          </Button>
+
+          <Link to="/" className="not-found-home-btn">
+            <ArrowLeft size={16} />
+            <span>Về trang chủ</span>
+          </Link>
         </div>
-      </div>
+      </section>
     </>
   );
 };

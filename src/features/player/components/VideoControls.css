@@ -6,22 +6,22 @@
   left: 0;
   bottom: 0;
   width: 100%;
-  padding: 0 16px 14px;
+  padding: 0 var(--space-4) var(--space-3);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   z-index: 10;
-  color: #fff;
+  color: var(--text-primary);
   background: linear-gradient(
     to top,
-    rgba(0, 0, 0, 0.92) 0%,
-    rgba(0, 0, 0, 0.65) 35%,
-    rgba(0, 0, 0, 0.18) 75%,
+    rgba(var(--bs-body-bg-rgb), 0.94) 0%,
+    rgba(var(--bs-body-bg-rgb), 0.65) 38%,
+    rgba(var(--bs-body-bg-rgb), 0.16) 75%,
     transparent 100%
   );
   transition:
-    opacity 0.3s ease,
-    visibility 0.3s ease;
+    opacity var(--duration-base) var(--ease-standard),
+    visibility var(--duration-base) var(--ease-standard);
 }
 
 .video-controls-visible {
@@ -39,35 +39,36 @@
 /* =========================================================
    2. HIỂN THỊ THỜI GIAN (TIME DISPLAY)
 ========================================================= */
-.video-time {
+.video-controls .video-time {
   display: flex;
   align-items: center;
-  margin-left: 4px;
-  color: rgba(255, 255, 255, 0.6);
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 12px;
+  margin-left: var(--space-1);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   user-select: none;
 }
 
-.video-time-current {
-  color: #fff;
+.video-controls .video-time-current {
+  color: var(--text-primary);
 }
 
-.video-time-separator {
-  margin: 0 5px;
-  color: rgba(255, 255, 255, 0.4);
+.video-controls .video-time-separator {
+  margin: 0 var(--space-1);
+  color: var(--text-muted);
 }
 
 /* =========================================================
    3. THANH TIẾN TRÌNH PHÁT (TIMELINE SLIDER)
 ========================================================= */
-.video-timeline {
+.video-controls .video-timeline {
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
-.video-progress {
+.video-controls .video-progress {
   --progress: 0%;
   width: 100%;
   height: 4px;
@@ -76,70 +77,66 @@
   -webkit-appearance: none;
   outline: none;
   cursor: pointer;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(
     to right,
-    #ff0000 0%,
-    #ff0000 var(--progress),
-    rgba(255, 255, 255, 0.3) var(--progress),
-    rgba(255, 255, 255, 0.3) 100%
+    var(--accent) 0%,
+    var(--accent) var(--progress),
+    rgba(255, 255, 255, 0.28) var(--progress),
+    rgba(255, 255, 255, 0.28) 100%
   );
-  transition: height 0.15s ease;
+  transition: height var(--duration-fast) var(--ease-standard);
 }
 
-.video-progress:hover {
-  height: 5px;
+.video-controls .video-progress:hover {
+  height: 6px;
 }
 
-/* Track timeline */
-.video-progress::-webkit-slider-runnable-track {
+.video-controls .video-progress::-webkit-slider-runnable-track {
   height: 4px;
   background: transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
-.video-progress::-moz-range-track {
+.video-controls .video-progress::-moz-range-track {
   height: 4px;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-pill);
 }
 
-.video-progress::-moz-range-progress {
+.video-controls .video-progress::-moz-range-progress {
   height: 4px;
-  background: #ff0000;
-  border-radius: 999px;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
 }
 
-/* Nút kéo timeline (Thumb) */
-.video-progress::-webkit-slider-thumb {
+.video-controls .video-progress::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
   width: 12px;
   height: 12px;
   margin-top: -4px;
-  border: none;
-  border-radius: 50%;
-  background: #ff0000;
-  box-shadow:
-    0 0 0 2px rgba(255, 0, 0, 0.15),
-    0 1px 4px rgba(0, 0, 0, 0.4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   opacity: 0;
   transition:
-    opacity 0.15s ease,
-    transform 0.15s ease;
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out-expo);
 }
 
-.video-progress::-moz-range-thumb {
+.video-controls .video-progress::-moz-range-thumb {
   width: 12px;
   height: 12px;
-  border: none;
-  border-radius: 50%;
-  background: #ff0000;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
   opacity: 0;
 }
 
-.video-progress:hover::-webkit-slider-thumb,
-.video-progress:hover::-moz-range-thumb {
+.video-controls .video-progress:hover::-webkit-slider-thumb,
+.video-controls .video-progress:hover::-moz-range-thumb {
   opacity: 1;
   transform: scale(1.15);
 }
@@ -147,108 +144,109 @@
 /* =========================================================
    4. THANH CÔNG CỤ VÀ NÚT ĐIỀU KHIỂN (TOOLBAR)
 ========================================================= */
-.video-toolbar {
+.video-controls .video-toolbar {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.video-controls-left,
-.video-controls-right {
+.video-controls .video-controls-left,
+.video-controls .video-controls-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
-/* Nút bấm tròn cơ bản */
-.video-control-btn {
+.video-controls .btn.video-control-btn {
   width: 36px;
   height: 36px;
-  padding: 0 !important;
-  display: flex !important;
+  padding: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 50%;
-  background: transparent !important;
-  box-shadow: none !important;
+  color: var(--text-primary);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  box-shadow: none;
+  text-decoration: none;
   transition:
-    background-color 0.18s ease,
-    transform 0.18s ease,
-    color 0.18s ease;
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out-expo),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.video-control-btn:hover {
-  color: #fff !important;
-  background: rgba(255, 255, 255, 0.12) !important;
+.video-controls .btn.video-control-btn:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.14);
   transform: scale(1.05);
 }
 
-.video-control-btn:active {
-  transform: scale(0.94);
+.video-controls .btn.video-control-btn:active {
+  transform: scale(0.95);
 }
 
-.video-control-btn svg {
+.video-controls .btn.video-control-btn svg {
   width: 20px;
   height: 20px;
   stroke-width: 2;
 }
 
-/* Nút Play/Pause lớn hơn một chút để tạo điểm nhấn */
-.video-play-btn {
+.video-controls .btn.video-play-btn {
   width: 40px;
   height: 40px;
 }
 
-.video-play-btn svg {
+.video-controls .btn.video-play-btn svg {
   width: 22px;
   height: 22px;
 }
 
-/* Nút Skip Ads */
-.skip-ads-btn {
-  height: 32px;
-  display: flex !important;
+/* Nút Skip Ads tối giản đồng bộ hệ màu */
+.video-controls .btn.skip-ads-btn {
+  height: 30px;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 10px !important;
-  color: #fff !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  border: 1px solid rgba(255, 193, 7, 0.4) !important;
-  border-radius: 7px !important;
-  background: rgba(255, 193, 7, 0.12) !important;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-soft);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  box-shadow: none;
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out-expo);
 }
 
-.skip-ads-btn:hover {
-  color: #fff !important;
-  background: rgba(255, 193, 7, 0.25) !important;
-  border-color: rgba(255, 193, 7, 0.7) !important;
+.video-controls .btn.skip-ads-btn:hover {
+  color: var(--text-on-accent);
+  background-color: var(--accent);
+  border-color: var(--accent);
   transform: translateY(-1px);
 }
 
-.skip-ads-btn svg {
-  width: 15px;
-  height: 15px;
+.video-controls .btn.skip-ads-btn svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* =========================================================
    5. ĐIỀU KHIỂN ÂM LƯỢNG (VOLUME SLIDER)
 ========================================================= */
-.video-volume-container {
+.video-controls .video-volume-container {
   display: flex;
   align-items: center;
 }
 
-.video-volume-slider {
+.video-controls .video-volume-slider {
   --volume-progress: 100%;
   width: 0;
   height: 4px;
@@ -257,284 +255,290 @@
   -webkit-appearance: none;
   outline: none;
   cursor: pointer;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   opacity: 0;
   background: linear-gradient(
     to right,
-    #ff0000 0%,
-    #ff0000 var(--volume-progress),
-    rgba(255, 255, 255, 0.3) var(--volume-progress),
-    rgba(255, 255, 255, 0.3) 100%
+    var(--accent) 0%,
+    var(--accent) var(--volume-progress),
+    rgba(255, 255, 255, 0.28) var(--volume-progress),
+    rgba(255, 255, 255, 0.28) 100%
   );
   transition:
-    width 0.2s ease,
-    opacity 0.2s ease,
-    margin-left 0.2s ease;
+    width var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard),
+    margin-left var(--duration-fast) var(--ease-standard);
 }
 
-.video-volume-container:hover .video-volume-slider {
-  width: 60px;
+.video-controls .video-volume-container:hover .video-volume-slider,
+.video-controls .video-volume-container:focus-within .video-volume-slider {
+  width: 64px;
   opacity: 1;
-  margin-left: 6px;
+  margin-left: var(--space-2);
 }
 
-.video-volume-slider::-webkit-slider-thumb {
+.video-controls .video-volume-slider::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
-  background: #ff0000;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
   cursor: pointer;
 }
 
-.video-volume-slider::-moz-range-thumb {
+.video-controls .video-volume-slider::-moz-range-thumb {
   width: 10px;
   height: 10px;
-  border: none;
-  border-radius: 50%;
-  background: #ff0000;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
   cursor: pointer;
 }
 
 /* =========================================================
    6. MENU CÀI ĐẶT (SETTINGS DROPDOWN)
 ========================================================= */
-.settings-dropdown-toggle {
+.video-controls .btn.settings-dropdown-toggle {
   width: 36px;
   height: 36px;
-  padding: 0 !important;
-  display: flex !important;
+  padding: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 50%;
-  background: transparent !important;
-  box-shadow: none !important;
+  color: var(--text-primary);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  box-shadow: none;
+  text-decoration: none;
   transition:
-    background-color 0.18s ease,
-    transform 0.18s ease;
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out-expo);
 }
 
-.settings-dropdown-toggle::after {
-  display: none !important;
-  content: none !important;
+.video-controls .btn.settings-dropdown-toggle::after {
+  display: none;
+  content: none;
 }
 
-.settings-dropdown-toggle:hover {
-  color: #fff !important;
-  background: rgba(255, 255, 255, 0.12) !important;
+.video-controls .btn.settings-dropdown-toggle:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.14);
   transform: scale(1.05);
 }
 
-.settings-dropdown-toggle:active,
-.settings-dropdown-toggle:focus,
-.settings-dropdown-toggle.show {
-  color: #fff !important;
-  background: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: none !important;
+.video-controls .btn.settings-dropdown-toggle:active,
+.video-controls .btn.settings-dropdown-toggle:focus,
+.video-controls .btn.settings-dropdown-toggle.show {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
 }
 
-.settings-dropdown-toggle svg {
+.video-controls .btn.settings-dropdown-toggle:disabled {
+  opacity: 0.35;
+}
+
+.video-controls .btn.settings-dropdown-toggle svg {
   width: 20px;
   height: 20px;
-  transition: transform 0.3s ease;
 }
 
-.settings-dropdown-menu {
-  min-width: 205px;
-  margin-bottom: 8px !important;
-  padding: 6px !important;
+.video-controls .dropdown-menu.settings-dropdown-menu {
+  min-width: 210px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
   overflow: hidden;
-  background: rgba(20, 20, 20, 0.78) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 12px !important;
+  background-color: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    0 12px 35px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 
-.settings-dropdown-item {
+.video-controls .dropdown-item.settings-dropdown-item {
   min-height: 36px;
-  padding: 7px 10px !important;
-  display: flex !important;
-  align-items: center;
-  justify-content: space-between;
-  color: rgba(255, 255, 255, 0.9) !important;
-  font-size: 13px;
-  border-radius: 8px !important;
-  background: transparent !important;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.settings-dropdown-item:hover {
-  color: #fff !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-}
-
-.settings-dropdown-item:active,
-.settings-dropdown-item.active {
-  color: #fff !important;
-  background: rgba(255, 255, 255, 0.12) !important;
-}
-
-.settings-value {
+  padding: var(--space-2) var(--space-3);
   display: flex;
   align-items: center;
-  gap: 4px;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 12px;
+  justify-content: space-between;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.settings-value svg {
+.video-controls .dropdown-item.settings-dropdown-item:hover,
+.video-controls .dropdown-item.settings-dropdown-item:focus,
+.video-controls .dropdown-item.settings-dropdown-item.active {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.video-controls .settings-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.video-controls .settings-value svg {
   width: 14px;
   height: 14px;
 }
 
-/* Tiêu đề thanh quay lại submenu */
-.settings-submenu-header {
+.video-controls .settings-submenu-header {
   height: 36px;
-  margin-bottom: 5px;
-  padding: 0 10px;
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-2);
   display: flex;
   align-items: center;
-  gap: 7px;
-  color: #fff;
-  font-size: 13px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  gap: var(--space-2);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  border-bottom: 1px solid var(--border-subtle);
   cursor: pointer;
-  border-radius: 7px 7px 0 0;
-  transition: background-color 0.15s ease;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.settings-submenu-header:hover {
-  background: rgba(255, 255, 255, 0.08);
+.video-controls .settings-submenu-header:hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-.settings-submenu-header svg {
+.video-controls .settings-submenu-header svg {
   width: 15px;
   height: 15px;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
 }
 
-/* Tùy chọn tốc độ (nằm ngang 1 hàng) */
-.speed-options {
+/* Tùy chọn tốc độ */
+.video-controls .speed-options {
   display: flex;
-  gap: 5px;
-  padding: 5px;
+  gap: var(--space-1);
+  padding: var(--space-1);
 }
 
-.speed-option {
+.video-controls .speed-option {
   flex: 1;
-  height: 36px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 8px;
-  background: #333;
-  color: #fff;
-  font-size: 12px;
+  height: 34px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.speed-option:hover {
-  background: #444;
+.video-controls .speed-option:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
-.speed-option.active {
-  background: #555;
+.video-controls .speed-option.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
 }
 
-/* Tùy chọn chất lượng (nằm dọc) */
-.quality-options {
+/* Tùy chọn chất lượng */
+.video-controls .quality-options {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.quality-option {
+.video-controls .quality-option {
   width: 100%;
-  min-height: 36px;
-  padding: 7px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 13px;
+  min-height: 34px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.quality-option:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
+.video-controls .quality-option:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-.quality-option.active {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.16);
+.video-controls .quality-option.active {
+  color: var(--text-primary);
+  background-color: var(--accent-soft);
+  font-weight: 600;
 }
 
 /* =========================================================
    7. ĐÁP ỨNG THIẾT BỊ (RESPONSIVE)
 ========================================================= */
-@media (max-width: 576px) {
+@media (max-width: 575.98px) {
   .video-controls {
-    padding: 0 10px 9px;
+    padding: 0 var(--space-3) var(--space-2);
   }
 
-  /* Ẩn tua 10s bên phải và nút tập tiếp theo */
-  .hide-lt-576,
-  .hide-btn-576 {
-    display: none !important;
+  .video-controls .hide-lt-576,
+  .video-controls .hide-btn-576 {
+    display: none;
   }
 
-  .video-controls-left,
-  .video-controls-right {
-    gap: 4px;
+  .video-controls .video-controls-left,
+  .video-controls .video-controls-right {
+    gap: var(--space-1);
   }
 
-  .video-control-btn,
-  .settings-dropdown-toggle {
+  .video-controls .btn.video-control-btn,
+  .video-controls .btn.settings-dropdown-toggle {
     width: 32px;
     height: 32px;
   }
 
-  .video-control-btn svg,
-  .settings-dropdown-toggle svg {
+  .video-controls .btn.video-control-btn svg,
+  .video-controls .btn.settings-dropdown-toggle svg {
     width: 18px;
     height: 18px;
   }
 
-  .video-time {
-    font-size: 11px;
+  .video-controls .video-time {
+    font-size: 0.7rem;
   }
 
-  .settings-dropdown-menu {
+  .video-controls .dropdown-menu.settings-dropdown-menu {
     min-width: 185px;
   }
 }
 
-@media (max-width: 460px) {
-  /* Ẩn thanh âm lượng và Picture-in-Picture */
-  .hide-btn-460 {
-    display: none !important;
+@media (max-width: 459.98px) {
+  .video-controls .hide-btn-460 {
+    display: none;
   }
 }
 
-@media (max-width: 340px) {
-  /* Ẩn nút Skip ads trên màn hình siêu nhỏ */
-  .hide-btn-320 {
-    display: none !important;
+@media (max-width: 339.98px) {
+  .video-controls .hide-btn-320 {
+    display: none;
   }
 }
