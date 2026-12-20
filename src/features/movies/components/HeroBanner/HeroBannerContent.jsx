@@ -1,9 +1,15 @@
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Info, Play } from "lucide-react";
 import { FavoriteButton } from "@/features/favorites";
 import { getImageSrc, handleImgError } from "@/core/utils/image";
+
+const MOBILE_HERO_MEDIA_QUERY = "(max-width: 767.98px)";
+
+const getIsMobileHero = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia(MOBILE_HERO_MEDIA_QUERY).matches;
 
 /**
  * HeroBannerContent: Hiển thị backdrop sắc nét, poster nổi bật, thông tin phim và cụm CTA rõ nhãn
@@ -14,12 +20,31 @@ export const HeroBannerContent = memo(function HeroBannerContent({
 }) {
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
+  const [isMobile, setIsMobile] = useState(getIsMobileHero);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const mediaQuery = window.matchMedia(MOBILE_HERO_MEDIA_QUERY);
+    const handleChange = (event) => setIsMobile(event.matches);
+
+    setIsMobile(mediaQuery.matches);
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", handleChange);
+      return () => mediaQuery.removeEventListener("change", handleChange);
+    }
+
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, []);
 
   if (!movie) return null;
 
   const movieKey = movie._id || movie.slug || movie.name;
-  const backdropSrc = getImageSrc(movie?.thumb_url || movie?.poster_url);
   const posterSrc = getImageSrc(movie?.poster_url || movie?.thumb_url);
+  const backdropSrc = isMobile
+    ? posterSrc
+    : getImageSrc(movie?.thumb_url || movie?.poster_url);
 
   const goToDetail = (event) => {
     event.stopPropagation();
@@ -35,7 +60,11 @@ export const HeroBannerContent = memo(function HeroBannerContent({
     }
   };
 
-  const metaParts = [movie?.year, movie?.time, movie?.episode_current].filter(
+  const validTime =
+    typeof movie?.time === "string" && /\d/.test(movie.time)
+      ? movie.time.trim()
+      : "";
+  const metaParts = [movie?.year, validTime, movie?.episode_current].filter(
     Boolean,
   );
   const categories = Array.isArray(movie?.category)
@@ -69,7 +98,7 @@ export const HeroBannerContent = memo(function HeroBannerContent({
       </div>
 
       {/* Nội dung chính: Thông tin bên trái, Poster nổi bật bên phải */}
-      <div className="hero-main-container">
+      <div className="app-container hero-main-container">
         <AnimatePresence mode="wait">
           <motion.div
             key={`content-${movieKey}`}

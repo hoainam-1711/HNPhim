@@ -1,0 +1,27 @@
+/* =========================================================
+   HOME PAGE — FULL-BLEED HERO & SECTION FLOW
+========================================================= */
+.home-page {
+  width: 100%;
+}
+
+.home-sections {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-8);
+}
+
+.home-sections--no-hero {
+  padding-top: calc(var(--navbar-height) + var(--space-6));
+}
+
+.home-error {
+  padding-top: calc(var(--navbar-height) + var(--space-12));
+  padding-bottom: var(--space-12);
+}
+
+/* Bù khoảng trống Navbar khi HeroSection bị ẩn trên màn hình < 345px */
+@media (max-width: 344.98px) {
+  .home-sections {
+    padding-top: calc(var(--navbar-height) + var(--space-4));
+  }
+}

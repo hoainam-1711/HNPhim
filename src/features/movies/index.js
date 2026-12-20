@@ -16,7 +16,11 @@ export { default as useMovieCatalog } from "./hooks/useMovieCatalog";
 export { default as useCatalogFilters } from "./hooks/useCatalogFilters";
 export { default as useHomeMovies } from "./hooks/useHomeMovies";
 export { default as useMovieDetail } from "./hooks/useMovieDetail";
-export { default as useFilterData } from "./hooks/useFilterData";
+export {
+  default as useFilterData,
+  useGenresData,
+  useCountriesData,
+} from "./hooks/useFilterData";
 export { default as useHeroSlider } from "./hooks/useHeroSlider";
 
 // Services

@@ -92,14 +92,14 @@
   }
 
   .custom-pagination .btn.pagination-btn {
-    min-width: 34px;
-    height: 34px;
+    min-width: 38px;
+    height: 38px;
     padding: 0 var(--space-2);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
   }
 
   .custom-pagination .btn.pagination-arrow {
-    width: 34px;
+    width: 38px;
     padding: 0;
   }
 }

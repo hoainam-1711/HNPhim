@@ -501,7 +501,8 @@
   }
 
   .video-controls .hide-lt-576,
-  .video-controls .hide-btn-576 {
+  .video-controls .hide-btn-576,
+  .video-controls .btn.hide-btn-576 {
     display: none;
   }
 
@@ -512,7 +513,11 @@
 
   .video-controls .btn.video-control-btn,
   .video-controls .btn.settings-dropdown-toggle {
-    width: 32px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .video-controls .btn.skip-ads-btn {
     height: 32px;
   }
 
@@ -532,13 +537,15 @@
 }
 
 @media (max-width: 459.98px) {
-  .video-controls .hide-btn-460 {
+  .video-controls .hide-btn-460,
+  .video-controls .btn.hide-btn-460 {
     display: none;
   }
 }
 
 @media (max-width: 339.98px) {
-  .video-controls .hide-btn-320 {
+  .video-controls .hide-btn-320,
+  .video-controls .btn.hide-btn-320 {
     display: none;
   }
 }

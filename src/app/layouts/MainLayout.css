@@ -1,0 +1,7 @@
+.main-content {
+  padding-top: var(--navbar-height);
+}
+
+.main-content.main-content--overlay {
+  padding-top: 0;
+}

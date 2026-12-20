@@ -103,7 +103,7 @@ const WatchPage = () => {
                 {playerMode === "m3u8" && hasM3u8 ? (
                   <CustomVideoPlayer
                     m3u8Url={currentEpData.link_m3u8}
-                    poster={movie?.poster_url || movie?.thumb_url}
+                    poster={movie?.thumb_url || movie?.poster_url}
                     onNextEpisode={handleNextEpisode}
                     isLastEpisode={isLastEpisode}
                     onFatalError={handleFatalPlayerError}
@@ -123,54 +123,71 @@ const WatchPage = () => {
                 )}
               </div>
 
-              {/* Thanh chuyển đổi nguồn phát (M3U8 / Embed dự phòng) */}
-              {hasM3u8 && hasEmbed && (
-                <div className="watch-player-mode-bar">
-                  <div className="watch-player-mode-actions">
-                    <span className="watch-player-mode-label">Nguồn phát</span>
-                    <button
-                      type="button"
-                      className={`watch-server-btn ${
-                        playerMode === "m3u8" ? "active" : ""
-                      }`}
-                      onClick={() => handleSelectPlayerMode("m3u8")}
-                    >
-                      M3U8 (Chính)
-                    </button>
-                    <button
-                      type="button"
-                      className={`watch-server-btn ${
-                        playerMode === "embed" ? "active" : ""
-                      }`}
-                      onClick={() => handleSelectPlayerMode("embed")}
-                    >
-                      Embed (Dự phòng)
-                    </button>
-                  </div>
-
-                  {isAutoFallback && (
-                    <span className="watch-player-fallback-note">
-                      Nguồn M3U8 gặp lỗi, đã tự động chuyển sang trình phát dự
-                      phòng.
-                    </span>
-                  )}
-                </div>
-              )}
+              
             </Col>
 
-            {/* SIDEBAR TẬP PHIM (Server Tabs + Episode List hợp nhất) */}
+            {/* SIDEBAR TẬP PHIM (Nguồn phát + Server Tabs + Episode List) */}
             <Col xs={12} xl={4} className="watch-sidebar-col">
-              <aside className="watch-sidebar" aria-label="Danh sách tập phim">
-                <EpisodeSelector
-                  pageType="watch"
-                  episodesList={episodesList}
-                  selectedServer={selectedServer}
-                  onSelectServer={setSelectedServer}
-                  serverData={serverData}
-                  handleWatchMovie={handleWatchMovie}
-                  currentEpSlug={ep}
-                />
-              </aside>
+              <div className="watch-sidebar-anchor">
+                <div className="watch-sidebar-stack">
+                  {/* Thanh chuyển đổi nguồn phát (M3U8 / Embed dự phòng) */}
+                  {hasM3u8 && hasEmbed && (
+                    <div className="watch-player-mode-bar">
+                      <div className="watch-player-mode-actions">
+                        <span className="watch-player-mode-label">Nguồn</span>
+                        <div
+                          className="watch-player-mode-group"
+                          role="group"
+                          aria-label="Chọn nguồn phát"
+                        >
+                          <button
+                            type="button"
+                            className={`watch-server-btn ${
+                              playerMode === "m3u8" ? "active" : ""
+                            }`}
+                            aria-pressed={playerMode === "m3u8"}
+                            onClick={() => handleSelectPlayerMode("m3u8")}
+                          >
+                            M3U8 (Chính)
+                          </button>
+                          <button
+                            type="button"
+                            className={`watch-server-btn ${
+                              playerMode === "embed" ? "active" : ""
+                            }`}
+                            aria-pressed={playerMode === "embed"}
+                            onClick={() => handleSelectPlayerMode("embed")}
+                          >
+                            Embed (Dự phòng)
+                          </button>
+                        </div>
+                      </div>
+
+                      {isAutoFallback && (
+                        <span className="watch-player-fallback-note">
+                          Nguồn M3U8 gặp lỗi, đã tự động chuyển sang trình phát
+                          dự phòng.
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <aside
+                    className="watch-sidebar"
+                    aria-label="Danh sách tập phim"
+                  >
+                    <EpisodeSelector
+                      pageType="watch"
+                      episodesList={episodesList}
+                      selectedServer={selectedServer}
+                      onSelectServer={setSelectedServer}
+                      serverData={serverData}
+                      handleWatchMovie={handleWatchMovie}
+                      currentEpSlug={ep}
+                    />
+                  </aside>
+                </div>
+              </div>
             </Col>
           </Row>
         </div>

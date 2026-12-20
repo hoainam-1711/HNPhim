@@ -1,3 +1,4 @@
+import "./HomePage.css";
 import { useHomeMovies, HeroSection, MovieSection } from "@/features/movies";
 import Loading from "@/core/components/ui/Loading";
 import SEO from "@/core/components/ui/SEO";
@@ -27,7 +28,7 @@ const HomePage = () => {
 
   if (error) {
     return (
-      <div className="app-container py-5 text-center" role="alert">
+      <div className="app-container home-error text-center" role="alert">
         <p className="mb-1 fw-semibold">Không thể tải danh sách phim</p>
         {error.message && (
           <p className="mb-0 text-secondary">{error.message}</p>
@@ -51,24 +52,30 @@ const HomePage = () => {
         url="/"
       />
 
-      <div className="app-container py-4 home-container">
-        {/* HERO SECTION */}
+      <div className="home-page">
+        {/* HERO SECTION — tràn toàn trang & chảy lên phía sau Navbar */}
         {heroMovies.length > 0 && (
           <HeroSection movies={heroMovies.slice(0, 6)} />
         )}
 
         {/* MovieSection */}
-        {otherSection.map(({ type, data: movieData }) => {
-          const movies = movieData?.items || [];
-          return (
-            <MovieSection
-              key={type}
-              title={MOVIE_TITLES[type] || type}
-              type={type}
-              movies={movies}
-            />
-          );
-        })}
+        <div
+          className={`app-container home-sections ${
+            heroMovies.length === 0 ? "home-sections--no-hero" : ""
+          }`.trim()}
+        >
+          {otherSection.map(({ type, data: movieData }) => {
+            const movies = movieData?.items || [];
+            return (
+              <MovieSection
+                key={type}
+                title={MOVIE_TITLES[type] || type}
+                type={type}
+                movies={movies}
+              />
+            );
+          })}
+        </div>
       </div>
     </>
   );

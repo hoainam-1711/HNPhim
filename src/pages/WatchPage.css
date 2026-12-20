@@ -156,64 +156,84 @@
 }
 
 /* Player mode switcher (M3U8 / Embed fallback) */
-.watch-player-mode-bar {
+.watch-sidebar-anchor {
+  width: 100%;
+}
+
+.watch-sidebar-stack {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.watch-player-mode-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  background-color: transparent;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .watch-player-mode-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-4);
+  width: 100%;
 }
 
 .watch-player-mode-label {
+  flex-shrink: 0;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 500;
-  margin-right: var(--space-1);
+}
+
+.watch-player-mode-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.watch-player-mode-group .watch-server-btn {
+  white-space: nowrap;
 }
 
 .watch-player-fallback-note {
   color: var(--accent-hover);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 /* ==================================================
    SIDEBAR & SERVER BUTTONS
 ================================================== */
 .watch-sidebar {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  background-color: transparent;
   overflow: hidden;
 }
 
 .watch-sidebar-header {
+  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background-color: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: 0 0 var(--space-5);
+  background-color: transparent;
 }
 
 .watch-sidebar-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 1.08rem;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -221,49 +241,63 @@
 .watch-server-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .watch-server-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
-  padding: 0 var(--space-3);
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
+  padding: 2px 0;
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  border-radius: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
   transition:
-    background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
 }
 
 .watch-server-btn:hover {
-  border-color: var(--border-strong);
   color: var(--text-primary);
 }
 
 .watch-server-btn.active {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: var(--text-on-accent);
+  background-color: transparent;
+  border-bottom-color: var(--accent);
+  color: var(--text-primary);
   font-weight: 600;
 }
 
 .watch-sidebar-body {
   flex: 1;
   min-height: 0;
-  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
 }
 
 /* ==================================================
    RESPONSIVE
 ================================================== */
+/* Side-by-side (xl): sidebar matches exact video frame height */
+@media (min-width: 1200px) {
+  .watch-sidebar-anchor {
+    position: relative;
+    height: 100%;
+  }
+
+  .watch-sidebar-stack {
+    position: absolute;
+    inset: 0;
+  }
+}
+
 @media (max-width: 767.98px) {
   .watch-container {
     padding-top: var(--space-4);
@@ -271,14 +305,5 @@
 
   .watch-player-wrapper {
     border-radius: var(--radius-md);
-  }
-
-  .watch-sidebar {
-    border-radius: var(--radius-md);
-  }
-
-  .watch-sidebar-header,
-  .watch-sidebar-body {
-    padding: var(--space-3);
   }
 }

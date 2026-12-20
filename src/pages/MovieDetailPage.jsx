@@ -92,13 +92,16 @@ const MovieDetailPage = () => {
 
             {/* Thông tin Phim (Cột phải) */}
             <Col xs={12} md={8} lg={9} className="movie-info">
-              <MovieDetailInfo movie={movie} />
-
-              <MovieDetailActions
-                onWatch={() => handleWatchMovie(firstEpisode)}
-                isFavorited={favorited}
-                onToggleFavorite={() => toggleFavorite(movie)}
-                canWatch={Boolean(firstEpisode)}
+              <MovieDetailInfo
+                movie={movie}
+                actions={
+                  <MovieDetailActions
+                    onWatch={() => handleWatchMovie(firstEpisode)}
+                    isFavorited={favorited}
+                    onToggleFavorite={() => toggleFavorite(movie)}
+                    canWatch={Boolean(firstEpisode)}
+                  />
+                }
               />
 
               {/* Mô tả Nội dung phim */}

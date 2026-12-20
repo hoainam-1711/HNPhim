@@ -7,7 +7,12 @@ import { Search, X } from "lucide-react";
  * SearchBox
  * Ô tìm kiếm độc lập: Tách biệt state `keyword` để tránh re-render toàn bộ Header/Navbar
  */
-export const SearchBox = ({ autoFocus = false, onSubmitted, className = "" }) => {
+export const SearchBox = ({
+  autoFocus = false,
+  onSubmitted,
+  onFocus,
+  className = "",
+}) => {
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState("");
   const inputRef = useRef(null);
@@ -38,10 +43,12 @@ export const SearchBox = ({ autoFocus = false, onSubmitted, className = "" }) =>
         <Form.Control
           ref={inputRef}
           type="text"
-          placeholder="Tìm tên phim, diễn viên..."
+          placeholder="Tìm kiếm"
+          name="keyword"
           aria-label="Tìm kiếm phim"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
+          onFocus={onFocus}
           className="search-input"
         />
         {keyword && (

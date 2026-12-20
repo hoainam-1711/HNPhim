@@ -4,6 +4,17 @@ import { useSearchParams } from "react-router-dom";
 const MULTI_FILTER_KEYS = ["category", "country", "year"];
 const SINGLE_FILTER_KEYS = ["sort_field", "sort_type", "sort_lang"];
 
+export const DEFAULT_SORT_FIELD = "modified.time";
+export const DEFAULT_SORT_TYPE = "desc";
+
+const normalizeSingleFilterValue = (key, rawValue) => {
+  const value = typeof rawValue === "string" ? rawValue.trim() : "";
+  if (!value) return "";
+  if (key === "sort_field" && value === DEFAULT_SORT_FIELD) return "";
+  if (key === "sort_type" && value === DEFAULT_SORT_TYPE) return "";
+  return value;
+};
+
 /**
  * Tách chuỗi query param phân tách bởi dấu phẩy thành mảng giá trị duy nhất
  */
@@ -41,9 +52,18 @@ export default function useCatalogFilters(mode = "type") {
       category: mode === "genre" ? [] : parseMultiParam(params.get("category")),
       country: mode === "country" ? [] : parseMultiParam(params.get("country")),
       year: parseMultiParam(params.get("year")),
-      sort_field: params.get("sort_field") || "",
-      sort_type: params.get("sort_type") || "",
-      sort_lang: params.get("sort_lang") || "",
+      sort_field: normalizeSingleFilterValue(
+        "sort_field",
+        params.get("sort_field"),
+      ),
+      sort_type: normalizeSingleFilterValue(
+        "sort_type",
+        params.get("sort_type"),
+      ),
+      sort_lang: normalizeSingleFilterValue(
+        "sort_lang",
+        params.get("sort_lang"),
+      ),
     };
   }, [searchKey, mode]);
 
@@ -75,7 +95,7 @@ export default function useCatalogFilters(mode = "type") {
       });
 
       SINGLE_FILTER_KEYS.forEach((key) => {
-        const val = nextFilters?.[key];
+        const val = normalizeSingleFilterValue(key, nextFilters?.[key]);
         if (val) {
           nextParams.set(key, val);
         }

@@ -4,11 +4,16 @@ import { Clapperboard, Clock, Star, Volume2 } from "lucide-react";
 /**
  * Hiển thị tiêu đề, tên gốc, dải metadata tinh gọn và bảng thông tin phim
  */
-const MovieDetailInfo = ({ movie }) => {
+const MovieDetailInfo = ({ movie, actions = null }) => {
   const hasImdb =
     Boolean(movie?.imdb?.vote_count) && movie?.imdb?.vote_count !== 0;
   const hasTmdb =
     Boolean(movie?.tmdb?.vote_count) && movie?.tmdb?.vote_count !== 0;
+
+  const validTime =
+    typeof movie?.time === "string" && /\d/.test(movie.time)
+      ? movie.time.trim()
+      : "Đang cập nhật";
 
   const directorText =
     Array.isArray(movie?.director) && movie.director.length > 0
@@ -35,24 +40,16 @@ const MovieDetailInfo = ({ movie }) => {
         </p>
       )}
 
-      {/* Dải Metadata gọn gàng thay thế badge soup */}
+      {/* Dải Metadata gọn gàng, không bị treo dấu ngăn cách khi xuống dòng */}
       <div className="movie-meta-strip">
         <span className="movie-meta-item">
           <Clock size={15} />
-          <span>{movie?.time || "Đang cập nhật"}</span>
-        </span>
-
-        <span className="movie-meta-sep" aria-hidden="true">
-          ·
+          <span>{validTime}</span>
         </span>
 
         <span className="movie-meta-item">
           <Volume2 size={15} />
           <span>{movie?.lang || "Thuyết minh"}</span>
-        </span>
-
-        <span className="movie-meta-sep" aria-hidden="true">
-          ·
         </span>
 
         <span className="movie-meta-item">
@@ -61,33 +58,26 @@ const MovieDetailInfo = ({ movie }) => {
         </span>
 
         {hasImdb && (
-          <>
-            <span className="movie-meta-sep" aria-hidden="true">
-              ·
+          <span className="movie-meta-item movie-meta-rating">
+            <Star size={14} />
+            <span>
+              IMDb {movie.imdb.vote_average} ({movie.imdb.vote_count})
             </span>
-            <span className="movie-meta-item movie-meta-rating">
-              <Star size={14} />
-              <span>
-                IMDb {movie.imdb.vote_average} ({movie.imdb.vote_count})
-              </span>
-            </span>
-          </>
+          </span>
         )}
 
         {hasTmdb && (
-          <>
-            <span className="movie-meta-sep" aria-hidden="true">
-              ·
+          <span className="movie-meta-item movie-meta-rating">
+            <Star size={14} />
+            <span>
+              TMDB {movie.tmdb.vote_average} ({movie.tmdb.vote_count})
             </span>
-            <span className="movie-meta-item movie-meta-rating">
-              <Star size={14} />
-              <span>
-                TMDB {movie.tmdb.vote_average} ({movie.tmdb.vote_count})
-              </span>
-            </span>
-          </>
+          </span>
         )}
       </div>
+
+      {/* Cụm CTA đặt ngay dưới metadata để hiển thị trong vùng nhìn đầu tiên trên mobile */}
+      {actions}
 
       {/* Bảng thông tin chi tiết */}
       <dl className="movie-facts">
