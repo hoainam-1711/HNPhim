@@ -1,6 +1,5 @@
 import "./MovieSection.css";
 import { useRef } from "react";
-import { Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import MovieCard from "./MovieCard";
@@ -19,21 +18,14 @@ const MovieSection = ({ title, type, movies = [] }) => {
   };
 
   return (
-    <section className="movie-section mb-4 mb-md-5">
+    <section className="movie-section">
       {/* Tiêu đề & Xem tất cả */}
-      <div className="d-flex justify-content-between align-items-center">
-        <h2 className="section-title text-white fs-5 fs-md-4 fw-bold mb-0">
-          {title}
-        </h2>
-        <Button
-          as={Link}
-          to={`/loai/${type}`}
-          variant="link"
-          className="see-more-btn text-decoration-none text-secondary d-flex align-items-center gap-1 p-0"
-        >
-          <span>Xem thêm</span>
-          <ChevronRight />
-        </Button>
+      <div className="movie-section-header">
+        <h2 className="section-title">{title}</h2>
+        <Link to={`/loai/${type}`} className="see-more-btn">
+          <span>Xem tất cả</span>
+          <ChevronRight size={16} className="see-more-icon" />
+        </Link>
       </div>
 
       {/* Khung bao bọc danh sách + 2 nút điều hướng */}
@@ -44,15 +36,15 @@ const MovieSection = ({ title, type, movies = [] }) => {
           onClick={() => handleScroll("left")}
           aria-label="Cuộn sang trái"
         >
-          <ChevronLeft />
+          <ChevronLeft size={18} />
         </button>
 
-        <div className="movie-list-container pt-3 px-1" ref={scrollRef}>
+        <div className="movie-list-container" ref={scrollRef}>
           {movies.map((movie) => (
             <div key={movie._id || movie.slug} className="movie-item">
               <Link
                 to={`/chi-tiet/${movie.slug}`}
-                className="text-decoration-none text-reset d-block h-100"
+                className="movie-item-link"
               >
                 <MovieCard movie={movie} />
               </Link>
@@ -66,7 +58,7 @@ const MovieSection = ({ title, type, movies = [] }) => {
           onClick={() => handleScroll("right")}
           aria-label="Cuộn sang phải"
         >
-          <ChevronRight />
+          <ChevronRight size={18} />
         </button>
       </div>
     </section>
