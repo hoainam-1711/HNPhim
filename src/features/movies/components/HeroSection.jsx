@@ -5,7 +5,7 @@ import HeroBannerContent from "./HeroBanner/HeroBannerContent";
 import HeroThumbnailList from "./HeroBanner/HeroThumbnailList";
 
 /**
- * HeroSection: Component Banner trên đầu trang chủ, đã được phân rã thành các subcomponents tinh gọn
+ * HeroSection: Component Banner điện ảnh trên đầu trang chủ
  */
 const HeroSection = ({ movies = [] }) => {
   const total = movies.length;
@@ -26,6 +26,7 @@ const HeroSection = ({ movies = [] }) => {
   return (
     <section
       className="hero-section"
+      aria-label="Phim nổi bật mới cập nhật"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

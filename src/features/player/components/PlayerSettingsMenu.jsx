@@ -74,7 +74,7 @@ export const PlayerSettingsMenu = ({
             >
               <span>Auto Skip</span>
               {isAutoSkip ? (
-                <ToggleRight className="settings-value" color="#ff0000c9"/>
+                <ToggleRight className="settings-value" color="var(--accent)" />
               ) : (
                 <ToggleLeft className="settings-value" />
               )}

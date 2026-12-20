@@ -1,157 +1,480 @@
 /* ===================================================
-   1. NAVBAR CONTAINER & BRAND LOGO
+   1. NAVBAR SHELL & GLASS SURFACE
    =================================================== */
-.navbar-general {
-  height: auto;
-  background: #0f0f0f;
+.navbar.navbar-general {
+  padding-block: 0;
+  background-color: transparent;
+  border-bottom: 0;
   z-index: 1030;
 }
 
-.logo {
-  color: #fff !important;
-  font-weight: 650;
-  font-size: 26px;
-  letter-spacing: -0.5px;
+/* Lớp gradient mỏng phía sau khi phủ lên backdrop để logo/nút luôn rõ nét */
+.navbar.navbar-general.is-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--bs-body-bg-rgb), 0.72) 0%,
+    rgba(var(--bs-body-bg-rgb), 0) 100%
+  );
+  pointer-events: none;
+  opacity: 1;
+  z-index: -2;
+}
+
+/* Lớp nền đặc cùng màu nền chính khi cuộn xuống */
+.navbar.navbar-general::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  pointer-events: none;
+  opacity: 0;
+  z-index: -1;
+}
+
+.navbar.navbar-general.is-scrolled::after {
+  opacity: 1;
+}
+
+.navbar.navbar-general.is-overlay.is-scrolled::before {
+  opacity: 0;
+}
+
+.navbar-general .navbar-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-general .navbar-bar {
+  min-height: var(--navbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.navbar-general .navbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-shrink: 0;
+}
+
+.navbar-general .navbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.navbar-general .navbar-desktop-nav {
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.navbar-general .navbar-search-desktop {
+  width: clamp(220px, 24vw, 340px);
+  flex: 0 1 auto;
+}
+
+/* ===================================================
+   2. BRAND LOGO
+   =================================================== */
+.navbar-general .navbar-brand.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: 0;
+  padding: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
   text-decoration: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
-.logo:hover {
-  opacity: 0.85;
+.navbar-general .navbar-brand.logo:hover,
+.navbar-general .navbar-brand.logo:focus {
+  color: var(--text-primary);
+  opacity: 0.88;
+}
+
+.navbar-general .logo-mark {
+  flex-shrink: 0;
 }
 
 /* ===================================================
-   2. NAV BUTTON (THỂ LOẠI)
+   3. NAV BUTTONS (DESKTOP CATEGORIES, KHÁM PHÁ & MOBILE ICON)
    =================================================== */
-.nav-btn {
-  color: #fff !important;
-  text-decoration: none !important;
-  padding: 9px 14px !important;
-  border-radius: 20px !important;
-  font-size: 0.95rem;
+.navbar-general .btn.nav-link-trigger {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
   font-weight: 500;
-  background-color: #272727 !important;
+  text-decoration: none;
+  box-shadow: none;
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.nav-btn:hover {
-  background-color: #353535 !important;
+.navbar-general .btn.nav-link-trigger:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.nav-link-trigger.is-active {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.navbar-general .btn.nav-btn:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.nav-btn:active,
+.navbar-general .btn.nav-btn.is-active {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.nav-icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+  box-shadow: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.navbar-general .btn.nav-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.nav-icon-btn.is-active {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
 }
 
 /* ===================================================
-   3. SEARCH FORM & INPUT GROUP
+   4. SEARCH FORM & INPUT GROUP
    =================================================== */
-.search-form {
-  max-width: 400px;
+.navbar-general .search-form {
+  width: 100%;
 }
 
-.search {
-  height: 40px;
-  border: 1px solid #303030;
-  border-radius: 22px;
+.navbar-general .input-group.search {
+  height: 36px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.04);
   overflow: hidden;
-  background: #121212;
   transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease;
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
 
-.search:focus-within {
-  border-color: #505050;
-  background: #121212;
+.navbar-general .input-group.search:hover {
+  border-color: var(--border-strong);
+  background-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Input text */
-.search-input {
-  background: #121212 !important;
-  color: #fff !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding-left: 18px;
-  padding-right: 10px;
-  font-size: 0.95rem;
+.navbar-general .input-group.search:focus-within {
+  border-color: rgba(255, 255, 255, 0.34);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-.search-input::placeholder {
-  color: #aaa;
+.navbar-general .form-control.search-input {
+  height: 100%;
+  padding-inline: var(--space-4) var(--space-2);
+  border: 0;
+  background-color: transparent;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  box-shadow: none;
 }
 
-.search-input:focus {
-  background: #121212 !important;
-  color: #fff !important;
+.navbar-general .form-control.search-input::placeholder {
+  color: var(--text-muted);
 }
 
-/* Nút Submit kính lúp */
-.search-btn {
-  width: 50px;
-  display: flex !important;
+.navbar-general .form-control.search-input:focus,
+.navbar-general .form-control.search-input:focus-visible {
+  background-color: transparent;
+  color: var(--text-primary);
+  outline: none;
+  box-shadow: none;
+}
+
+.navbar-general .btn.search-clear-btn,
+.navbar-general .btn.search-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #121212 !important;
-  border: none !important;
-  color: #fff !important;
-  transition: background-color 0.2s ease;
+  height: 100%;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+  box-shadow: none;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.search-btn:active {
-  background: #3a3a3a !important;
+.navbar-general .btn.search-clear-btn {
+  padding-inline: var(--space-2);
+}
+
+.navbar-general .btn.search-clear-btn:hover,
+.navbar-general .btn.search-btn:hover {
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.search-btn:active {
+  color: var(--accent);
 }
 
 /* ===================================================
-   4. FAVORITE / BOOKMARK BUTTON
+   5. FAVORITE / BOOKMARK COUNTER
    =================================================== */
-.favorite {
-  min-width: 42px;
-  height: 40px;
-  display: flex !important;
+.navbar-general .btn.favorite {
+  height: 36px;
+  min-width: 40px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 0 12px !important;
-  color: #fff !important;
-  text-decoration: none !important;
-  border-radius: 20px;
-  background-color: #272727 !important;
-  transition: background-color 0.2s ease;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+  box-shadow: none;
+  flex-shrink: 0;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.favorite:hover {
-  background: #353535 !important;
+.navbar-general .btn.favorite .favorite-icon {
+  flex-shrink: 0;
+  color: currentColor;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.favorite-count {
-  font-size: 0.85rem;
-  color: #aaa;
+.navbar-general .btn.favorite:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.favorite.is-active {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.navbar-general .btn.favorite.is-active .favorite-icon {
+  color: var(--accent);
+}
+
+.navbar-general .favorite-label {
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: inherit;
+}
+
+.navbar-general .favorite-count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.navbar-general .btn.favorite:hover .favorite-count,
+.navbar-general .btn.favorite.is-active .favorite-count {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 991.98px) {
+  .navbar-general .navbar-left {
+    gap: var(--space-3);
+  }
 }
 
 /* ===================================================
-   5. RESPONSIVE BREAKPOINTS
+   6. MOBILE SEARCH DRAWER, COMPACT (< 400PX) & RESPONSIVE
    =================================================== */
-/* Màn hình nhỏ (< 576px): Giữ 3 nút trên cùng một hàng ngang khi mở Toggle */
-@media (max-width: 576px) {
-  .navbar-general {
-    padding-top: 0;
+.navbar-general .btn.nav-compact-toggle,
+.navbar-general .navbar-compact-menu {
+  display: none;
+}
+
+.navbar-general .btn.nav-compact-toggle {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-secondary);
+  text-decoration: none;
+  box-shadow: none;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.navbar-general .btn.nav-compact-toggle:hover,
+.navbar-general .btn.nav-compact-toggle.is-active {
+  color: var(--text-primary);
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.navbar-general .navbar-compact-menu {
+  overflow: hidden;
+}
+
+.navbar-general .navbar-compact-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+}
+
+.navbar-general .btn.nav-btn--compact {
+  height: 36px;
+  padding: 0 var(--space-2);
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.navbar-general .navbar-compact-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.navbar-general .navbar-compact-search .input-group.search {
+  height: 36px;
+}
+
+.navbar-general .navbar-compact-search .form-control.search-input {
+  padding-inline: var(--space-3) var(--space-1);
+  font-size: 0.86rem;
+}
+
+.navbar-general .navbar-compact-search .btn.search-btn {
+  padding: 0 var(--space-3) 0 var(--space-2);
+}
+
+.navbar-general .btn.favorite.favorite--compact {
+  height: 36px;
+  min-width: 0;
+  padding: 0 var(--space-2);
+  gap: 6px;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.navbar-general .navbar-mobile-search {
+  overflow: hidden;
+  padding-bottom: var(--space-3);
+}
+
+@media (max-width: 575.98px) {
+  .navbar-general .navbar-bar {
+    gap: var(--space-2);
   }
 
-  .nav-btn {
-    margin: 0 !important;
-    padding: 8px 10px !important;
-    font-size: 0.85rem;
+  .navbar-general .navbar-left,
+  .navbar-general .navbar-right {
+    gap: var(--space-2);
   }
 
-  .search-input {
-    padding-left: 12px;
-    font-size: 0.85rem;
+  .navbar-general .navbar-brand.logo {
+    font-size: 1.2rem;
   }
 
-  .search-btn {
-    width: 40px;
+  .navbar-general .btn.nav-btn {
+    padding: 0 var(--space-3);
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 399.98px) {
+  .navbar-general .nav-explore-inline,
+  .navbar-general .nav-inline-control,
+  .navbar-general .navbar-mobile-search {
+    display: none !important;
   }
 
-  .favorite {
-    margin: 0 !important;
-    padding: 0 8px !important;
+  .navbar-general .btn.nav-compact-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-general .navbar-compact-menu {
+    display: block;
   }
 }

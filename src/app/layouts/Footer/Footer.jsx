@@ -1,34 +1,20 @@
-import { Container, Row, Col, Popover, OverlayTrigger } from "react-bootstrap";
+import "./Footer.css";
+import { Popover, OverlayTrigger } from "react-bootstrap";
 import Icon from "@/core/components/icons";
 
 export const Footer = () => {
   const disclaimerPopover = (
-    <Popover
-      id="disclaimer-popover"
-      style={{
-        backgroundColor: "#181818",
-        border: "1px solid #303030",
-        maxWidth: "340px",
-        boxShadow: "0 8px 24px rgba(0, 0, 0, 0.75)",
-      }}
-    >
-      <Popover.Header
-        as="h6"
-        className="fw-bold text-white border-secondary border-opacity-25"
-        style={{ backgroundColor: "#202020", fontSize: "0.8rem" }}
-      >
+    <Popover id="disclaimer-popover" className="footer-disclaimer-popover">
+      <Popover.Header as="h6" className="footer-disclaimer-header">
         Disclaimer
       </Popover.Header>
-      <Popover.Body
-        className="text-white-50"
-        style={{ fontSize: "0.72rem", lineHeight: "1.5" }}
-      >
-        <ul className="ps-3 mb-0">
-          <li className="mb-1">
+      <Popover.Body className="footer-disclaimer-body">
+        <ul className="footer-disclaimer-list">
+          <li>
             This project was created for educational purposes and internal
             family entertainment use only.
           </li>
-          <li className="mb-1">
+          <li>
             All movie data, images, and video stream links are fetched from
             publicly available APIs on the internet. This application does not
             host or assume legal ownership of any third-party media content.
@@ -39,50 +25,40 @@ export const Footer = () => {
   );
 
   return (
-    <footer className="text-white-50 pb-4">
-      <hr />
-      <Container fluid>
-        <Row className="align-items-center">
-          <Col className="text-center">
-            <Icon icon="Logo" fill="#ffffff80" />
-            <div style={{ fontSize: "0.75rem", marginTop: "10px" }}>
-              © {new Date().getFullYear()} HNPhim{" "}
-              <span className="text-white-50">|</span>{" "}
-              <a
-                href="https://github.com/hoainam-1711/HNPhim"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-decoration-none d-inline-flex align-items-center gap-1"
-              >
-                <span> GitHub</span>
-              </a>
-            </div>
-          </Col>
-        </Row>
-        {/* Góc dưới cùng bên phải: Nút Disclaimer */}
-        <Row className="justify-content-end">
-          <Col xs="auto" className="text-end">
-            <OverlayTrigger
-              trigger={["hover", "focus"]}
-              placement="top-end"
-              overlay={disclaimerPopover}
-            >
-              <span
-                tabIndex={0}
-                role="button"
-                className="text-white-50 text-decoration-underline"
-                style={{
-                  fontSize: "0.75rem",
-                  cursor: "pointer",
-                  outline: "none",
-                }}
-              >
-                Disclaimer
-              </span>
-            </OverlayTrigger>
-          </Col>
-        </Row>
-      </Container>
+    <footer className="site-footer">
+      <div className="app-container footer-inner">
+        <div className="footer-brand">
+          <Icon icon="Logo" fill="var(--text-muted)" className="footer-logo" />
+          <span className="footer-copy">
+            © {new Date().getFullYear()} HNPhim
+          </span>
+        </div>
+
+        <div className="footer-links">
+          <a
+            href="https://github.com/hoainam-1711/HNPhim"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer-link"
+          >
+            GitHub
+          </a>
+
+          <span className="footer-sep" aria-hidden="true">
+            ·
+          </span>
+
+          <OverlayTrigger
+            trigger={["hover", "focus", "click"]}
+            placement="top-end"
+            overlay={disclaimerPopover}
+          >
+            <button type="button" className="footer-link footer-disclaimer-btn">
+              Disclaimer
+            </button>
+          </OverlayTrigger>
+        </div>
+      </div>
     </footer>
   );
 };

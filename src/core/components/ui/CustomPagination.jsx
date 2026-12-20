@@ -51,19 +51,25 @@ export default function CustomPagination({ page, totalPages, setPage }) {
   const pages = getPaginationRange(page, totalPages);
 
   return (
-    <div className="custom-pagination">
+    <nav className="custom-pagination" aria-label="Phân trang">
       <Button
+        variant="link"
         className="pagination-btn pagination-arrow"
         disabled={page === 1}
         onClick={() => setPage(page - 1)}
+        aria-label="Trang trước"
       >
-        <ChevronLeft />
+        <ChevronLeft size={16} />
       </Button>
 
       {pages.map((item, index) => {
         if (item === "...") {
           return (
-            <span key={`dots-${index}`} className="pagination-dots">
+            <span
+              key={`dots-${index}`}
+              className="pagination-dots"
+              aria-hidden="true"
+            >
               ...
             </span>
           );
@@ -74,8 +80,11 @@ export default function CustomPagination({ page, totalPages, setPage }) {
         return (
           <Button
             key={item}
+            variant="link"
             className={`pagination-btn ${isActive ? "pagination-active" : ""}`}
             onClick={() => setPage(item)}
+            aria-current={isActive ? "page" : undefined}
+            aria-label={`Trang ${item}`}
           >
             {item}
           </Button>
@@ -83,12 +92,14 @@ export default function CustomPagination({ page, totalPages, setPage }) {
       })}
 
       <Button
+        variant="link"
         className="pagination-btn pagination-arrow"
         disabled={page === totalPages}
         onClick={() => setPage(page + 1)}
+        aria-label="Trang tiếp theo"
       >
-        <ChevronRight />
+        <ChevronRight size={16} />
       </Button>
-    </div>
+    </nav>
   );
 }

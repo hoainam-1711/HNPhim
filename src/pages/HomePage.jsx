@@ -1,4 +1,4 @@
-import { Container } from "react-bootstrap";
+import "./HomePage.css";
 import { useHomeMovies, HeroSection, MovieSection } from "@/features/movies";
 import Loading from "@/core/components/ui/Loading";
 import SEO from "@/core/components/ui/SEO";
@@ -22,14 +22,17 @@ const MOVIE_TITLES = {
 };
 
 const HomePage = () => {
-  const { data, loading, error } = useHomeMovies(MOVIE_TYPES, 6);
+  const { data, loading, error } = useHomeMovies(MOVIE_TYPES, 12);
 
   if (loading) return <Loading />;
 
   if (error) {
     return (
-      <div className="text-white text-center py-5">
-        Lỗi: {error.message || "Không thể tải danh sách phim"}
+      <div className="app-container home-error text-center" role="alert">
+        <p className="mb-1 fw-semibold">Không thể tải danh sách phim</p>
+        {error.message && (
+          <p className="mb-0 text-secondary">{error.message}</p>
+        )}
       </div>
     );
   }
@@ -49,25 +52,31 @@ const HomePage = () => {
         url="/"
       />
 
-      <Container fluid className="px-3 px-md-4 py-2 home-container">
-        {/* HERO SECTION */}
+      <div className="home-page">
+        {/* HERO SECTION — tràn toàn trang & chảy lên phía sau Navbar */}
         {heroMovies.length > 0 && (
           <HeroSection movies={heroMovies.slice(0, 6)} />
         )}
 
         {/* MovieSection */}
-        {otherSection.map(({ type, data: movieData }) => {
-          const movies = movieData?.items || [];
-          return (
-            <MovieSection
-              key={type}
-              title={MOVIE_TITLES[type] || type}
-              type={type}
-              movies={movies}
-            />
-          );
-        })}
-      </Container>
+        <div
+          className={`app-container home-sections ${
+            heroMovies.length === 0 ? "home-sections--no-hero" : ""
+          }`.trim()}
+        >
+          {otherSection.map(({ type, data: movieData }) => {
+            const movies = movieData?.items || [];
+            return (
+              <MovieSection
+                key={type}
+                title={MOVIE_TITLES[type] || type}
+                type={type}
+                movies={movies}
+              />
+            );
+          })}
+        </div>
+      </div>
     </>
   );
 };

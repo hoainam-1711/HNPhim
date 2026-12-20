@@ -1,16 +1,15 @@
 import { useState } from "react";
-import { Button } from "react-bootstrap";
 import DOMPurify from "dompurify";
 
 /**
- * Hiển thị tóm tắt nội dung phim dạng accordion rút gọn/mở rộng
+ * Hiển thị tóm tắt nội dung phim dạng rút gọn/mở rộng
  */
 const MovieDescription = ({ content }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <div className="movie-description">
-      <h5 className="movie-description-title">Nội dung phim</h5>
+      <h2 className="movie-description-title">Nội dung phim</h2>
 
       <div
         className={`movie-description-text ${!isExpanded ? "collapsed" : ""}`}
@@ -20,13 +19,14 @@ const MovieDescription = ({ content }) => {
       />
 
       {content && (
-        <Button
-          variant="link"
+        <button
+          type="button"
           className="btn-toggle-desc"
           onClick={() => setIsExpanded((prev) => !prev)}
+          aria-expanded={isExpanded}
         >
           {isExpanded ? "Thu gọn" : "Xem thêm"}
-        </Button>
+        </button>
       )}
     </div>
   );

@@ -126,12 +126,12 @@ export const VideoToolbar = memo(function VideoToolbar({
           <span>Skip ads</span>
         </Button>
 
-        {/* Chuyển tập tiếp theo */}
+        {/* Chuyển tập tiếp theo (Ẩn khi màn hình < 460px) */}
         <Button
           variant="link"
           onClick={onNextEpisode}
           disabled={isLast}
-          className="settings-dropdown-toggle hide-btn-576"
+          className="settings-dropdown-toggle hide-btn-460"
           title="Tập tiếp theo"
         >
           <SkipForward />

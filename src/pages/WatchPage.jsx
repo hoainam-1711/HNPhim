@@ -1,7 +1,8 @@
 import "./WatchPage.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Button, Col, Container, Row } from "react-bootstrap";
+import { Col, Row } from "react-bootstrap";
+import { ArrowLeft } from "lucide-react";
 import Loading from "@/core/components/ui/Loading";
 import SEO from "@/core/components/ui/SEO";
 import { useMovieDetail } from "@/features/movies";
@@ -59,8 +60,11 @@ const WatchPage = () => {
 
   if (error) {
     return (
-      <div className="text-white text-center py-5">
-        Lỗi: {error.message || "Không thể tải danh sách phim"}
+      <div className="app-container watch-error-box" role="alert">
+        <p className="watch-error-title">Không thể tải dữ liệu phim</p>
+        {error.message && (
+          <p className="watch-error-desc">{error.message}</p>
+        )}
       </div>
     );
   }
@@ -78,28 +82,28 @@ const WatchPage = () => {
       />
 
       <div className="watch-page">
-        <Container fluid className="watch-container">
+        <div className="app-container watch-container">
           {/* Tên phim + tập hiện tại */}
-          <div className="watch-heading">
-            <h5 className="watch-title">
-              <Link
-                to={`/chi-tiet/${slug}`}
-                style={{ color: "inherit", textDecoration: "none" }}
-              >
-                {movie?.name}
+          <header className="watch-heading">
+            <h1 className="watch-title">
+              <Link to={`/chi-tiet/${slug}`} className="watch-title-link">
+                <ArrowLeft size={18} className="watch-back-icon" />
+                <span>{movie?.name}</span>
               </Link>
-              <span className="watch-episode">{epDisplayName}</span>
-            </h5>
-          </div>
+              {epDisplayName && (
+                <span className="watch-episode">{epDisplayName}</span>
+              )}
+            </h1>
+          </header>
 
-          <Row className="watch-layout g-3">
+          <Row className="watch-layout g-3 g-lg-4">
             {/* VIDEO PLAYER */}
-            <Col xs={12} xl={8}>
+            <Col xs={12} xl={8} className="watch-video-col">
               <div className="watch-player-wrapper">
                 {playerMode === "m3u8" && hasM3u8 ? (
                   <CustomVideoPlayer
                     m3u8Url={currentEpData.link_m3u8}
-                    poster={movie?.poster_url || movie?.thumb_url}
+                    poster={movie?.thumb_url || movie?.poster_url}
                     onNextEpisode={handleNextEpisode}
                     isLastEpisode={isLastEpisode}
                     onFatalError={handleFatalPlayerError}
@@ -119,59 +123,74 @@ const WatchPage = () => {
                 )}
               </div>
 
-              {/* Thanh chuyển đổi nguồn phát (M3U8 / Embed dự phòng) */}
-              {hasM3u8 && hasEmbed && (
-                <div className="watch-player-mode-bar">
-                  <div className="watch-player-mode-actions">
-                    <span className="watch-player-mode-label">Nguồn:</span>
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className={`watch-server-btn ${
-                        playerMode === "m3u8" ? "active" : ""
-                      }`}
-                      onClick={() => handleSelectPlayerMode("m3u8")}
-                    >
-                      M3U8 (Chính)
-                    </Button>
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className={`watch-server-btn ${
-                        playerMode === "embed" ? "active" : ""
-                      }`}
-                      onClick={() => handleSelectPlayerMode("embed")}
-                    >
-                      Embed (Dự phòng)
-                    </Button>
-                  </div>
-
-                  {isAutoFallback && (
-                    <span className="watch-player-fallback-note">
-                      Nguồn M3U8 gặp lỗi, đã tự động chuyển sang trình phát dự
-                      phòng.
-                    </span>
-                  )}
-                </div>
-              )}
+              
             </Col>
 
-            {/* SIDEBAR TẬP PHIM (Server Tabs + Episode List hợp nhất) */}
-            <Col xs={12} xl={4}>
-              <div className="watch-sidebar">
-                <EpisodeSelector
-                  pageType="watch"
-                  episodesList={episodesList}
-                  selectedServer={selectedServer}
-                  onSelectServer={setSelectedServer}
-                  serverData={serverData}
-                  handleWatchMovie={handleWatchMovie}
-                  currentEpSlug={ep}
-                />
+            {/* SIDEBAR TẬP PHIM (Nguồn phát + Server Tabs + Episode List) */}
+            <Col xs={12} xl={4} className="watch-sidebar-col">
+              <div className="watch-sidebar-anchor">
+                <div className="watch-sidebar-stack">
+                  {/* Thanh chuyển đổi nguồn phát (M3U8 / Embed dự phòng) */}
+                  {hasM3u8 && hasEmbed && (
+                    <div className="watch-player-mode-bar">
+                      <div className="watch-player-mode-actions">
+                        <span className="watch-player-mode-label">Nguồn</span>
+                        <div
+                          className="watch-player-mode-group"
+                          role="group"
+                          aria-label="Chọn nguồn phát"
+                        >
+                          <button
+                            type="button"
+                            className={`watch-server-btn ${
+                              playerMode === "m3u8" ? "active" : ""
+                            }`}
+                            aria-pressed={playerMode === "m3u8"}
+                            onClick={() => handleSelectPlayerMode("m3u8")}
+                          >
+                            M3U8 (Chính)
+                          </button>
+                          <button
+                            type="button"
+                            className={`watch-server-btn ${
+                              playerMode === "embed" ? "active" : ""
+                            }`}
+                            aria-pressed={playerMode === "embed"}
+                            onClick={() => handleSelectPlayerMode("embed")}
+                          >
+                            Embed (Dự phòng)
+                          </button>
+                        </div>
+                      </div>
+
+                      {isAutoFallback && (
+                        <span className="watch-player-fallback-note">
+                          Nguồn M3U8 gặp lỗi, đã tự động chuyển sang trình phát
+                          dự phòng.
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <aside
+                    className="watch-sidebar"
+                    aria-label="Danh sách tập phim"
+                  >
+                    <EpisodeSelector
+                      pageType="watch"
+                      episodesList={episodesList}
+                      selectedServer={selectedServer}
+                      onSelectServer={setSelectedServer}
+                      serverData={serverData}
+                      handleWatchMovie={handleWatchMovie}
+                      currentEpSlug={ep}
+                    />
+                  </aside>
+                </div>
               </div>
             </Col>
           </Row>
-        </Container>
+        </div>
       </div>
     </>
   );

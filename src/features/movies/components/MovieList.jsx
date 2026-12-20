@@ -1,7 +1,8 @@
-import { Col, Container, Row } from "react-bootstrap";
-import MovieCard from "./MovieCard";
+import "./MovieList.css";
+import { Col, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import Loading from "@/core/components/ui/Loading";
+import MovieCard from "./MovieCard";
+import MovieGridSkeleton from "@/core/components/ui/MovieGridSkeleton";
 
 const MovieList = ({
   movies,
@@ -9,35 +10,29 @@ const MovieList = ({
   error = null,
   msg,
   filterSlot = null,
+  emptySlot = null,
 }) => {
   return (
-    <Container fluid>
-      {/* Tiêu đề */}
-      <Row className="mb-3 align-items-center">
-        <Col>
-          <hr className="border-secondary opacity-25" />
-          <div className="d-flex align-items-center gap-2">
-            <div
-              className="bg-danger rounded-pill"
-              style={{ width: "4px", height: "24px" }}
-            ></div>
-            <h2 className="fs-5 fw-bold text-uppercase m-0 tracking-wider">
-              {msg}
-            </h2>
-          </div>
-          <hr className="border-secondary opacity-25 mt-3 mb-0" />
-        </Col>
-      </Row>
+    <section className="app-container movie-list-section">
+      {/* Tiêu đề danh mục */}
+      {msg && (
+        <header className="movie-list-header">
+          <h1 className="movie-list-heading">{msg}</h1>
+        </header>
+      )}
 
       {/* Bộ lọc (nếu có) - giữ nguyên không unmount khi danh sách phim đang tải */}
       {filterSlot}
 
       {/* Nội dung danh sách phim */}
       {loading ? (
-        <Loading />
+        <MovieGridSkeleton count={12} />
       ) : error ? (
-        <div className="text-white text-center py-5">
-          Lỗi: {error.message || "Không thể tải danh sách phim"}
+        <div className="movie-list-state" role="alert">
+          <p className="movie-list-state-title">Không thể tải danh sách phim</p>
+          {error.message && (
+            <p className="movie-list-state-desc">{error.message}</p>
+          )}
         </div>
       ) : movies && movies.length > 0 ? (
         <Row xs={2} sm={3} md={4} lg={6} className="g-3 g-md-4">
@@ -45,19 +40,26 @@ const MovieList = ({
             <Col key={movie._id || movie.id || movie.slug}>
               <Link
                 to={`/chi-tiet/${movie.slug}`}
-                style={{ textDecoration: "none", color: "inherit" }}
+                className="movie-list-card-link"
               >
                 <MovieCard movie={movie} />
               </Link>
             </Col>
           ))}
         </Row>
+      ) : emptySlot ? (
+        emptySlot
       ) : (
-        <p className="text-secondary text-center py-5">
-          Không tìm thấy phim nào phù hợp!
-        </p>
+        <div className="movie-list-state">
+          <p className="movie-list-state-title">
+            Không tìm thấy phim nào phù hợp
+          </p>
+          <p className="movie-list-state-desc">
+            Thử đổi từ khóa tìm kiếm hoặc gỡ bớt tiêu chí lọc.
+          </p>
+        </div>
       )}
-    </Container>
+    </section>
   );
 };
 

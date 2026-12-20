@@ -49,7 +49,7 @@ export const CustomVideoPlayer = ({
       <video
         ref={videoRef}
         playsInline
-        className="w-100 h-100 object-fit-contain"
+        className={`w-100 h-100 ${hasStarted ? "object-fit-contain" : "object-fit-cover"}`}
         poster={hasStarted ? undefined : poster}
         onClick={handleVideoClick}
         onLoadedMetadata={handleLoadedMetadata}
