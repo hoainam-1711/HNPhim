@@ -1,6 +1,6 @@
 # HNPhim - Movie Streaming Website
 
-A modern, high-performance movie streaming web application built with **React 18** and **Vite 8**, structured with a modular feature-based architecture for scalability and maintainability.
+A modern, high-performance movie streaming SPA built with **React 18**, **Vite 8**, **React Router v7**, **Framer Motion**, and **HLS.js**, structured with a modular feature-based architecture and the **Obsidian Cinema** dark design system.
 
 ## Live Demo
 
@@ -9,88 +9,102 @@ A modern, high-performance movie streaming web application built with **React 18
 ## Tech Stack
 
 - **Core:** React 18, Vite 8, React Router v7
-- **UI & Styling:** Bootstrap 5, React Bootstrap, Custom CSS, Lucide React
-- **Video Streaming:** HLS.js (Custom Video Player with keyboard shortcuts & episode playlist)
-- **Data Fetching & Security:** Axios, REST API, DOMPurify (XSS sanitization)
+- **UI, Styling & Motion:** Bootstrap 5.3 (`data-bs-theme="dark"`), React Bootstrap, Obsidian Cinema Design System (`src/styles/theme.css`), Framer Motion, Lucide React
+- **Video Streaming:** HLS.js (custom video player with HLS ad-segment filtering, error recovery, embed fallback, keyboard shortcuts, and chunked episode playlists)
+- **Data Fetching & Security:** Axios (with `AbortController` cancellation), REST API (`phimapi.com`), DOMPurify (XSS sanitization)
 - **SEO & Metadata:** React Helmet Async
 
 ## Key Features
 
-- **Browse & Discover:** Explore trending, latest, and categorized movies via a unified catalog view.
-- **Advanced Search & Filtering:** Real-time debounced search and lazy-loaded filtering by genre, country, and type.
-- **Custom HLS Video Player:** Watch movies by episode with custom video controls, isolated timeline rendering, and keyboard navigation.
-- **Favorites Management:** Save and manage favorite movies with persistent `localStorage` synchronization and split state/dispatch contexts to prevent unnecessary re-renders.
-- **Pagination & Responsive Design:** Smooth pagination controls and mobile-first responsive layouts across all devices.
+- **Cinematic Home & Discovery:** Full-bleed Hero Banner slider (auto-play, touch swipe, Framer Motion transitions) paired with horizontal scrollable `MovieSection` carousels and per-section lazy-loaded navigation popovers (`Danh sách`, `Thể loại`, `Quốc gia`, `Khám phá`).
+- **Unified Catalog & URL-Synced Multi-Filter:** Single catalog view supporting type, genre, country, and search modes, with a tabbed `MovieFilter` popover (multi-select genres, countries, release years `1911–present`, language, and sorting), active filter chips, and `MovieGridSkeleton` loading states.
+- **Custom HLS Video Player:**
+  - Built-in **Auto Skip** HLS ad-segment filtering (`AdFilterPlaylistLoader`) toggleable from player settings.
+  - Automatic network/media error recovery plus manual and automatic fallback between **M3U8 (Primary)** and **Embed (Backup)** sources.
+  - Isolated timeline re-rendering, quality/speed controls, Picture-in-Picture, 100-episode chunked server/episode selector, and keyboard shortcuts (`Space`, `←`/`→`, `↑`/`↓`, `S`, `M`, `F`).
+- **Favorites Management:** Persistent `localStorage` storage with 6-field payload normalization, automatic data migration, `O(1)` `Set` lookup, split state/dispatch contexts, and client-side pagination.
+- **SPA Performance & UX:** Route-level lazy loading, manual vendor/bootstrap/player chunk splitting, async scroll restoration (`ResizeObserver` + LRU `sessionStorage`), dynamic SEO meta tags, and a responsive layout across desktop and mobile (including a Day vs. Night Pong Canvas mini-game on the 404 page).
 
 ## Project Structure
 
 ```text
 src/
-├── app/                           # Root application configuration & routing layer
+├── app/                           # Root application configuration, routing & layout shell
 │   ├── layouts/
 │   │   ├── Footer/
 │   │   ├── Header/
 │   │   ├── MainLayout.jsx
+│   │   ├── MainLayout.css
 │   │   └── index.js
 │   ├── routes/
 │   │   └── AppRoutes.jsx
 │   └── App.jsx
 │
-├── assets/
+├── assets/                        # Static assets (fallback poster image)
 │
-├── core/                          # Shared layer, decoupled from specific business logic
-│   ├── api/
+├── core/                          # Shared infrastructure, decoupled from business logic
+│   ├── api/                       # Axios client & API endpoints
 │   ├── components/
-│   │   ├── icons/
-│   │   └── ui/
-│   ├── hooks/
-│   └── utils/
+│   │   ├── icons/                 # Icon wrapper & custom SVG registry
+│   │   └── ui/                    # Loading, MovieGridSkeleton, CustomPagination, SEO
+│   ├── hooks/                     # useFetch, useLocalStorage, usePagination, useScrollRestoration, useDebounce
+│   └── utils/                     # error, image, text (DOMPurify), time
 │
-├── features/                      # Self-contained business modules (Business Logic)
-│   ├── favorites/                 # Favorite movies list management
+├── features/                      # Self-contained business modules
+│   ├── favorites/                 # Split-context favorites management & localStorage sync
 │   │   ├── components/
 │   │   ├── context/
 │   │   ├── hooks/
 │   │   ├── utils/
 │   │   └── index.js
 │   │
-│   ├── movies/                    # Movie catalog & details logic
+│   ├── movies/                    # Movie catalog, Hero slider, FilterModal, MovieFilter & detail views
 │   │   ├── components/
 │   │   ├── hooks/
 │   │   ├── services/
 │   │   └── index.js
 │   │
-│   └── player/                    # HLS player & episode list logic
+│   └── player/                    # HLS player, ad-segment filter, controls & episode selector
 │       ├── components/
 │       ├── hooks/
 │       ├── utils/
 │       └── index.js
 │
-├── pages/                         # Thin page layer (Smart components connecting features)
+├── pages/                         # Thin route-level page components
+│
+├── styles/
+│   └── theme.css                  # Obsidian Cinema design tokens & Bootstrap 5.3 dark overrides
 │
 └── main.jsx                       # Single entry point
 ```
 
-## Installation
+## Installation & Scripts
 
-1. Clone the repository
+1. Clone the repository:
+
+```bash
+git clone https://github.com/hoainam-1711/HNPhim.git
+cd hnphim
+```
+
 2. Install dependencies:
 
 ```bash
 npm install
 ```
 
-3. Run the project:
+3. Start the development server (`http://localhost:5173`):
 
 ```bash
 npm run dev
 ```
 
-4. Open:
+### Available Scripts
 
-```text
-http://localhost:5173
-```
+- `npm run dev` — Start Vite dev server with HMR on port `5173`
+- `npm run build` — Build production bundle to `dist/` with manual chunk splitting
+- `npm run preview` — Preview the production build locally
+- `npm run lint` — Run ESLint 9 across the project
 
 ## Disclaimer
 

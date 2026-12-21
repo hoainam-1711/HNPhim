@@ -17,14 +17,20 @@ lerna-debug.log*
 # Local environment files
 *.local
 .env
+.env.*
+!.env.example
 env/
 
 # AI / Agent configs (bỏ comment nếu chỉ dùng riêng cá nhân)
 .agents/
 .agent/
 .claude/
-skills-lock.json
+.gemini/
 .taste-skill/
+graphify-out/
+AGENTS.md
+GEMINI.md
+skills-lock.json
 
 # Editor directories and files
 .vscode/*
@@ -35,6 +41,9 @@ skills-lock.json
 *.njsproj
 *.sln
 *.sw?
+hnphim_wiki.html
 
 # OS files
 .DS_Store
+Thumbs.db
+desktop.ini
