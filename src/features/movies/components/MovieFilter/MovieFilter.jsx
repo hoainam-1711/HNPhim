@@ -235,14 +235,23 @@ export const MovieFilter = ({
     };
   }, [isOpen, closePopover]);
 
-  // Tải danh sách Thể loại & Quốc gia khi mở bộ lọc hoặc khi có chip đang bật
-  const shouldLoadMeta = isOpen || activeFilterCount > 0;
+  // Chỉ kích hoạt tải danh sách Thể loại & Quốc gia 1 lần khi mở bộ lọc hoặc khi có chip đang bật
+  const [metaRequested, setMetaRequested] = useState(
+    () => activeFilterCount > 0,
+  );
+
+  useEffect(() => {
+    if ((isOpen || activeFilterCount > 0) && !metaRequested) {
+      setMetaRequested(true);
+    }
+  }, [isOpen, activeFilterCount, metaRequested]);
+
   const {
     data: filterData,
     loading: metaLoading,
     error: metaError,
     refetch: refetchMeta,
-  } = useFilterData(shouldLoadMeta);
+  } = useFilterData(metaRequested);
 
   const genres = useMemo(() => filterData?.genres || [], [filterData]);
   const countries = useMemo(() => filterData?.countries || [], [filterData]);

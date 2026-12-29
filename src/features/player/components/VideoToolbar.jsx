@@ -8,6 +8,7 @@ import {
   Pause,
   PictureInPicture,
   Play,
+  RectangleHorizontal,
   SkipForward,
   Volume,
   Volume1,
@@ -51,6 +52,8 @@ export const VideoToolbar = memo(function VideoToolbar({
   toggleFullscreen,
   isPiP,
   togglePiP,
+  isTheaterMode = false,
+  onToggleTheater,
 }) {
   const currentVolumePercent = (isMuted ? 0 : volume) * 100;
   const isLast =
@@ -123,7 +126,7 @@ export const VideoToolbar = memo(function VideoToolbar({
           onClick={() => handleSeek(SKIP_ADS_SECONDS)}
           title={`(S) Bỏ qua QC (${SKIP_ADS_SECONDS}s)`}
         >
-          <span>Skip ads</span>
+          <span>Skip 30s</span>
         </Button>
 
         {/* Chuyển tập tiếp theo (Ẩn khi màn hình < 460px) */}
@@ -159,6 +162,25 @@ export const VideoToolbar = memo(function VideoToolbar({
         >
           <PictureInPicture />
         </Button>
+
+        {/* Chế độ Rạp phim (chỉ hiện khi có callback, ẩn khi màn hình < 460px) */}
+        {typeof onToggleTheater === "function" && (
+          <Button
+            variant="link"
+            className="video-control-btn hide-btn-460"
+            onClick={onToggleTheater}
+            aria-pressed={isTheaterMode}
+            aria-label={
+              isTheaterMode ? "Thoát chế độ rạp phim" : "Chế độ rạp phim"
+            }
+            title={`(T) ${
+              isTheaterMode ? "Thoát chế độ rạp phim" : "Chế độ rạp phim"
+            }`}
+            style={isTheaterMode ? { color: "var(--accent)" } : undefined}
+          >
+            <RectangleHorizontal />
+          </Button>
+        )}
 
         {/* Toàn màn hình */}
         <Button

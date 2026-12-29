@@ -1,72 +1,229 @@
 /* ==================================================
-   1. DETAIL PANEL CONTAINER & SERVER TABS (ĐỒNG BỘ WATCH PAGE)
+   1. EPISODE PANEL CONTAINER (DETAIL & THEATER WIDE)
 ================================================== */
 .episode-panel {
-  padding-top: var(--space-6);
-  background-color: transparent;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.episode-panel-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  padding: 0 0 var(--space-5);
-  background-color: transparent;
-}
-
-.episode-panel-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  padding: var(--space-5);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
 }
 
 .episode-panel-body {
   padding: 0;
 }
 
-.server-buttons {
+.episode-sidebar-inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.episode-sidebar-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================================================
+   2. UNIFIED HEADER (TITLE + COUNT | CHUNK DROPDOWN + SERVER TABS)
+================================================== */
+.episode-header {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
-.server-btn {
+.episode-header-title-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.episode-panel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.episode-count {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.episode-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ==================================================
+   3. SEGMENTED CONTROL (SERVER TABS — REUSABLE STYLE)
+================================================== */
+.episode-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+}
+
+.episode-segmented-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 0;
+  height: 26px;
+  padding: 0 var(--space-3);
   border: 0;
-  border-bottom: 1.5px solid transparent;
-  border-radius: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
   background-color: transparent;
-  color: var(--text-muted);
-  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.episode-segmented-btn:hover {
+  color: var(--text-primary);
+}
+
+.episode-segmented-btn.active {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* ==================================================
+   4. CHUNK RANGE DROPDOWN (COMPACT HEADER PICKER)
+================================================== */
+.episode-chunk-dropdown {
+  position: relative;
+}
+
+.episode-chunk-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 34px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
 }
 
-.server-btn:hover {
+.episode-chunk-trigger:hover,
+.episode-chunk-trigger.is-open {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.episode-chunk-trigger-label {
+  line-height: 1;
+}
+
+.episode-chunk-chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.episode-chunk-trigger.is-open .episode-chunk-chevron {
+  transform: rotate(180deg);
   color: var(--text-primary);
 }
 
-.server-btn.active {
+.episode-chunk-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 172px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-elevated);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.episode-chunk-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 7px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
   background-color: transparent;
-  border-bottom-color: var(--accent);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.episode-chunk-option:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.episode-chunk-option.active {
+  background-color: var(--accent-soft);
   color: var(--text-primary);
   font-weight: 600;
 }
 
+.episode-chunk-check {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
 /* ==================================================
-   2. EPISODE SELECTOR CONTAINER & CHUNKS
+   5. EPISODE GRID & BORDERLESS TILES
 ================================================== */
 .episode-selector {
   width: 100%;
@@ -80,93 +237,68 @@
   color: var(--text-muted);
 }
 
-.episode-chunk-list {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
-  -webkit-overflow-scrolling: touch;
-}
-
-.episode-chunk-btn {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  padding: 0 var(--space-3);
-  white-space: nowrap;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background-color: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
-}
-
-.episode-chunk-btn:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-
-.episode-chunk-btn.active {
-  background-color: transparent;
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* ==================================================
-   3. EPISODE GRID & ITEMS
-================================================== */
 .episode-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
   max-height: 360px;
   overflow-y: auto;
-  padding-right: var(--space-1);
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+.episode-list::-webkit-scrollbar,
+.episode-chunk-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.episode-list::-webkit-scrollbar-track,
+.episode-chunk-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.episode-list::-webkit-scrollbar-thumb,
+.episode-chunk-menu::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-pill);
+  border: 0;
+}
+
+.episode-list::-webkit-scrollbar-thumb:hover,
+.episode-chunk-menu::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.26);
 }
 
 .episode-item {
   width: 100%;
   min-height: 36px;
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background-color: transparent;
+  background-color: rgba(255, 255, 255, 0.045);
   color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
   transition:
+    background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard),
     transform var(--duration-fast) var(--ease-out-expo);
 }
 
 .episode-item:hover {
-  border-color: var(--border-strong);
-  background-color: transparent;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-subtle);
   color: var(--text-primary);
 }
 
@@ -175,72 +307,56 @@
 }
 
 .episode-item.active {
-  background-color: transparent;
+  background-color: var(--accent);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--text-on-accent);
   font-weight: 600;
 }
 
-/* Biến thể gọn hơn khi hiển thị trong sidebar WatchPage */
-.episode-selector.watch {
+.episode-item.active:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--text-on-accent);
+}
+
+/* ==================================================
+   6. SIDEBAR VARIANT (WATCH PAGE DEFAULT)
+================================================== */
+.episode-selector--sidebar {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-.episode-selector.watch .episode-chunk-list {
-  flex-shrink: 0;
-}
-
-.episode-selector.watch .episode-chunk-btn {
-  background-color: transparent;
-}
-
-.episode-selector.watch .episode-chunk-btn.active {
-  background-color: transparent;
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.episode-selector.watch .episode-list {
+.episode-selector--sidebar .episode-list {
   flex: 1;
   min-height: 0;
-  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  max-height: 360px;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  max-height: 340px;
   align-content: start;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
-.episode-selector.watch .episode-item {
+.episode-selector--sidebar .episode-item {
   min-height: 34px;
-  font-size: 0.76rem;
-  background-color: transparent;
-  border-color: var(--border-subtle);
-  color: var(--text-secondary);
-}
-
-.episode-selector.watch .episode-item:hover {
-  background-color: transparent;
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-
-.episode-selector.watch .episode-item.active {
-  background-color: transparent;
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
+  font-size: 0.78rem;
 }
 
 @media (min-width: 1200px) {
-  .episode-selector.watch .episode-list {
+  .episode-selector--sidebar .episode-list {
     max-height: none;
   }
 }
 
 @media (max-width: 767.98px) {
   .episode-panel {
-    padding-top: var(--space-5);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .episode-chunk-menu {
+    right: auto;
+    left: 0;
   }
 }

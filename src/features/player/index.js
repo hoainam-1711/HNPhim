@@ -15,6 +15,7 @@ export {
   useKeyboardControls,
 } from "./hooks/useKeyboardShortcuts";
 export { default as useAutoSkip } from "./hooks/useAutoSkip";
+export { default as useTheaterMode } from "./hooks/useTheaterMode";
 
 // Constants & Utilities
 export * from "./utils/playerConstants";

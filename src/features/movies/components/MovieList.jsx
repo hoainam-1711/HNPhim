@@ -22,7 +22,7 @@ const MovieList = ({
       )}
 
       {/* Bộ lọc (nếu có) - giữ nguyên không unmount khi danh sách phim đang tải */}
-      {filterSlot}
+      {!error && filterSlot}
 
       {/* Nội dung danh sách phim */}
       {loading ? (

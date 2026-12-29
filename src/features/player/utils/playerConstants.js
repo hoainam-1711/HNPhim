@@ -17,6 +17,19 @@ export const VOLUME_STEP = 0.1;
 // Cấu hình tính năng Auto Skip (bật/tắt lọc phân đoạn quảng cáo HLS)
 export const AUTO_SKIP_KEY = "hnphim_auto_skip_hls_ads";
 
+// Ngưỡng cấu hình bộ lọc block quảng cáo chèn ngang trong playlist HLS (.m3u8)
+export const AD_FILTER_CONFIG = {
+  MIN_TOTAL_SEGMENTS: 10,
+  MIN_DOMINANT_DURATION_RATIO: 0.65,
+  MIN_AD_BLOCK_SEGMENTS: 3,
+  MIN_AD_BLOCK_DURATION_SEC: 10,
+  MAX_AD_BLOCK_DURATION_SEC: 75,
+  MAX_TOTAL_REMOVED_DURATION_RATIO: 0.15,
+};
+
+// Cấu hình chế độ Rạp phim (Theater Mode)
+export const THEATER_MODE_KEY = "hnphim_theater_mode";
+
 // Thời gian chờ tự động ẩn controls khi không tương tác (ms)
 export const CONTROLS_HIDE_TIMEOUT = 3000;
 
@@ -33,4 +46,5 @@ export const KEYBOARD_SHORTCUTS = {
   KEY_M: "KeyM", // Tắt / Bật tiếng
   KEY_F: "KeyF", // Bật / Tắt toàn màn hình
   KEY_S: "KeyS", // Tua nhanh 30s
+  KEY_T: "KeyT", // Bật / Tắt chế độ Rạp phim
 };

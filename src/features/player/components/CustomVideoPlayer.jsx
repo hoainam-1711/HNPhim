@@ -8,6 +8,8 @@ export const CustomVideoPlayer = ({
   isLastEpisode,
   togglePiP,
   onFatalError,
+  isTheaterMode = false,
+  onToggleTheater,
 }) => {
   // Lấy toàn bộ logic điều khiển và phát video HLS từ custom hook
   const videoProps = useHlsPlayer(m3u8Url, { onFatalError });
@@ -38,10 +40,14 @@ export const CustomVideoPlayer = ({
   };
 
   return (
-    /* Khung chứa toàn bộ player (giữ tỷ lệ 16:9, bo góc và nền đen) */
+    /* Khung chứa toàn bộ player (giữ tỷ lệ 16:9 ở chế độ thường, full container ở chế độ Rạp phim) */
     <div
       ref={containerRef}
-      className="position-relative w-100 bg-black overflow-hidden rounded shadow-lg ratio ratio-16x9"
+      className={
+        isTheaterMode
+          ? "position-relative w-100 h-100 bg-black overflow-hidden"
+          : "position-relative w-100 bg-black overflow-hidden rounded shadow-lg ratio ratio-16x9"
+      }
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
@@ -67,6 +73,8 @@ export const CustomVideoPlayer = ({
         onNextEpisode={onNextEpisode}
         isLastEpisode={isLastEpisode}
         onTogglePiP={togglePiP}
+        isTheaterMode={isTheaterMode}
+        onToggleTheater={onToggleTheater}
       />
     </div>
   );

@@ -21,7 +21,7 @@ lerna-debug.log*
 !.env.example
 env/
 
-# AI / Agent configs (bỏ comment nếu chỉ dùng riêng cá nhân)
+# AI / Agent configs
 .agents/
 .agent/
 .claude/
@@ -41,7 +41,7 @@ skills-lock.json
 *.njsproj
 *.sln
 *.sw?
-hnphim_wiki.html
+hnphim_wiki/
 
 # OS files
 .DS_Store

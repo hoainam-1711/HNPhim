@@ -2,8 +2,7 @@
    NOT FOUND PAGE (404 + PONG MINI-GAME)
 ================================================== */
 .not-found-page {
-  min-height: calc(100vh - var(--navbar-height) - 120px);
-  padding-block: var(--space-10);
+  min-height: calc(100vh - var(--navbar-height) - var(--footer-height));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,9 +17,6 @@
   align-items: center;
   text-align: center;
   gap: var(--space-4);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
 }
 
 .not-found-code {

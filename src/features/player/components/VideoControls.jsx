@@ -43,11 +43,13 @@ const VideoControls = memo(function VideoControls({
   onNextEpisode,
   isLastEpisode,
 
-  // Chế độ hiển thị (Fullscreen / PiP)
+  // Chế độ hiển thị (Fullscreen / PiP / Rạp phim)
   isFullscreen,
   toggleFullscreen,
   isPiP,
   togglePiP,
+  isTheaterMode = false,
+  onToggleTheater,
 }) {
   return (
     <div
@@ -84,6 +86,8 @@ const VideoControls = memo(function VideoControls({
         toggleFullscreen={toggleFullscreen}
         isPiP={isPiP}
         togglePiP={togglePiP}
+        isTheaterMode={isTheaterMode}
+        onToggleTheater={onToggleTheater}
       />
     </div>
   );

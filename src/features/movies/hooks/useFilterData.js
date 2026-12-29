@@ -2,15 +2,51 @@ import { useCallback } from "react";
 import { useFetch } from "@/core/hooks";
 import { movieService } from "../services";
 
+// Cache metadata Thể loại & Quốc gia trong suốt phiên làm việc và gộp các request đang chạy song song
+const filterListCache = {
+  genres: null,
+  countries: null,
+};
+
+const pendingFilterRequests = {
+  genres: null,
+  countries: null,
+};
+
+function fetchCachedFilterList(key, requestFn) {
+  if (filterListCache[key]) {
+    return Promise.resolve(filterListCache[key]);
+  }
+
+  if (!pendingFilterRequests[key]) {
+    pendingFilterRequests[key] = requestFn()
+      .then((res) => {
+        const items = res?.items || [];
+        if (items.length > 0) {
+          filterListCache[key] = items;
+        }
+        return items;
+      })
+      .finally(() => {
+        pendingFilterRequests[key] = null;
+      });
+  }
+
+  return pendingFilterRequests[key];
+}
+
+const getCachedGenres = () =>
+  fetchCachedFilterList("genres", () => movieService.getGenres());
+
+const getCachedCountries = () =>
+  fetchCachedFilterList("countries", () => movieService.getCountries());
+
 /**
  * useGenresData: Tải riêng danh sách Thể loại khi người dùng mở mục Thể loại
  * @param {boolean} [enabled=true] - Kích hoạt tải dữ liệu
  */
 export function useGenresData(enabled = true) {
-  const fetcher = useCallback(async (config) => {
-    const genresData = await movieService.getGenres(config);
-    return genresData?.items || [];
-  }, []);
+  const fetcher = useCallback(() => getCachedGenres(), []);
 
   return useFetch(fetcher, enabled);
 }
@@ -20,10 +56,7 @@ export function useGenresData(enabled = true) {
  * @param {boolean} [enabled=true] - Kích hoạt tải dữ liệu
  */
 export function useCountriesData(enabled = true) {
-  const fetcher = useCallback(async (config) => {
-    const countriesData = await movieService.getCountries(config);
-    return countriesData?.items || [];
-  }, []);
+  const fetcher = useCallback(() => getCachedCountries(), []);
 
   return useFetch(fetcher, enabled);
 }
@@ -33,15 +66,15 @@ export function useCountriesData(enabled = true) {
  * @param {boolean} [enabled=true] - Kích hoạt tải dữ liệu
  */
 export default function useFilterData(enabled = true) {
-  const fetcher = useCallback(async (config) => {
-    const [genresData, countriesData] = await Promise.all([
-      movieService.getGenres(config),
-      movieService.getCountries(config),
+  const fetcher = useCallback(async () => {
+    const [genres, countries] = await Promise.all([
+      getCachedGenres(),
+      getCachedCountries(),
     ]);
 
     return {
-      genres: genresData?.items || [],
-      countries: countriesData?.items || [],
+      genres,
+      countries,
     };
   }, []);
 

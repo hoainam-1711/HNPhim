@@ -3,9 +3,17 @@
    =================================================== */
 .navbar.navbar-general {
   padding-block: 0;
-  background-color: transparent;
+  background-color: var(--bg-canvas);
   border-bottom: 0;
   z-index: 1030;
+  isolation: isolate;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Chỉ các trang có hero/ambient backdrop (is-overlay) mới trong suốt ở đầu trang */
+.navbar.navbar-general.is-overlay {
+  background-color: transparent;
 }
 
 /* Lớp gradient mỏng phía sau khi phủ lên backdrop để logo/nút luôn rõ nét */
@@ -20,10 +28,11 @@
   );
   pointer-events: none;
   opacity: 1;
+  transition: opacity var(--duration-fast) var(--ease-standard);
   z-index: -2;
 }
 
-/* Lớp nền đặc cùng màu nền chính khi cuộn xuống */
+/* Lớp nền đặc cùng màu nền chính + viền mảnh khi cuộn xuống */
 .navbar.navbar-general::after {
   content: "";
   position: absolute;
@@ -32,6 +41,7 @@
   border-bottom: 1px solid var(--border-subtle);
   pointer-events: none;
   opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
   z-index: -1;
 }
 

@@ -1,7 +1,6 @@
 import "./WatchPage.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Col, Row } from "react-bootstrap";
 import { ArrowLeft } from "lucide-react";
 import Loading from "@/core/components/ui/Loading";
 import SEO from "@/core/components/ui/SEO";
@@ -10,6 +9,7 @@ import {
   CustomVideoPlayer,
   EpisodeSelector,
   useEpisodePlaylist,
+  useTheaterMode,
 } from "@/features/player";
 
 const WatchPage = () => {
@@ -44,6 +44,16 @@ const WatchPage = () => {
     setIsAutoFallback(false);
   }, [currentEpData?.link_m3u8, currentEpData?.link_embed, hasM3u8]);
 
+  const isM3u8Active = playerMode === "m3u8" && hasM3u8;
+
+  // 4. Chế độ Rạp phim (chỉ áp dụng cho nguồn M3U8 trên màn hình >= 1200px, lưu trong localStorage)
+  const { isTheaterActive, isTheaterSupported, toggleTheaterMode } =
+    useTheaterMode({
+      enabled: !loading && !error && isM3u8Active,
+    });
+  const isEffectiveTheater =
+    !loading && !error && isM3u8Active && isTheaterActive;
+
   const handleFatalPlayerError = useCallback(() => {
     if (hasEmbed) {
       setPlayerMode("embed");
@@ -70,6 +80,39 @@ const WatchPage = () => {
   }
 
   const epDisplayName = currentEpData?.name || ep;
+  const hasBothSources = hasM3u8 && hasEmbed;
+
+  const sourceSwitcher = hasBothSources && (
+    <div className="watch-source-control">
+      <span className="watch-source-label">Nguồn</span>
+      <div
+        className="episode-segmented"
+        role="group"
+        aria-label="Chọn nguồn phát"
+      >
+        <button
+          type="button"
+          className={`episode-segmented-btn ${
+            playerMode === "m3u8" ? "active" : ""
+          }`.trim()}
+          aria-pressed={playerMode === "m3u8"}
+          onClick={() => handleSelectPlayerMode("m3u8")}
+        >
+          M3U8 (Chính)
+        </button>
+        <button
+          type="button"
+          className={`episode-segmented-btn ${
+            playerMode === "embed" ? "active" : ""
+          }`.trim()}
+          aria-pressed={playerMode === "embed"}
+          onClick={() => handleSelectPlayerMode("embed")}
+        >
+          Embed (Dự phòng)
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -81,10 +124,14 @@ const WatchPage = () => {
         robots="noindex, follow"
       />
 
-      <div className="watch-page">
-        <div className="app-container watch-container">
-          {/* Tên phim + tập hiện tại */}
-          <header className="watch-heading">
+      <div
+        className={`watch-page ${
+          isEffectiveTheater ? "watch-page--theater" : ""
+        }`.trim()}
+      >
+        <div className="watch-grid">
+          {/* TIÊU ĐỀ PHIM (+ nguồn phát khi ở chế độ Rạp phim) */}
+          <header className="watch-heading-area">
             <h1 className="watch-title">
               <Link to={`/chi-tiet/${slug}`} className="watch-title-link">
                 <ArrowLeft size={18} className="watch-back-icon" />
@@ -94,74 +141,60 @@ const WatchPage = () => {
                 <span className="watch-episode">{epDisplayName}</span>
               )}
             </h1>
+
+            {isEffectiveTheater && sourceSwitcher}
           </header>
 
-          <Row className="watch-layout g-3 g-lg-4">
-            {/* VIDEO PLAYER */}
-            <Col xs={12} xl={8} className="watch-video-col">
-              <div className="watch-player-wrapper">
-                {playerMode === "m3u8" && hasM3u8 ? (
-                  <CustomVideoPlayer
-                    m3u8Url={currentEpData.link_m3u8}
-                    poster={movie?.thumb_url || movie?.poster_url}
-                    onNextEpisode={handleNextEpisode}
-                    isLastEpisode={isLastEpisode}
-                    onFatalError={handleFatalPlayerError}
+          {/* VIDEO PLAYER (Giữ nguyên vị trí trong cây React để không reload khi bật/tắt Rạp phim) */}
+          <div className="watch-video-area">
+            <div className="watch-player-wrapper">
+              {isM3u8Active ? (
+                <CustomVideoPlayer
+                  m3u8Url={currentEpData.link_m3u8}
+                  poster={movie?.thumb_url || movie?.poster_url}
+                  onNextEpisode={handleNextEpisode}
+                  isLastEpisode={isLastEpisode}
+                  onFatalError={handleFatalPlayerError}
+                  isTheaterMode={isEffectiveTheater}
+                  onToggleTheater={
+                    isTheaterSupported ? toggleTheaterMode : undefined
+                  }
+                />
+              ) : hasEmbed ? (
+                <div className="watch-embed ratio ratio-16x9">
+                  <iframe
+                    src={currentEpData.link_embed}
+                    title={currentEpData.name}
+                    allowFullScreen
                   />
-                ) : hasEmbed ? (
-                  <div className="watch-embed ratio ratio-16x9">
-                    <iframe
-                      src={currentEpData.link_embed}
-                      title={currentEpData.name}
-                      allowFullScreen
-                    />
-                  </div>
-                ) : (
-                  <div className="watch-player-error">
-                    <p>Không tìm thấy nguồn phát cho tập phim này.</p>
-                  </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                <div className="watch-player-error">
+                  <p>Không tìm thấy nguồn phát cho tập phim này.</p>
+                </div>
+              )}
+            </div>
+          </div>
 
-              
-            </Col>
-
-            {/* SIDEBAR TẬP PHIM (Nguồn phát + Server Tabs + Episode List) */}
-            <Col xs={12} xl={4} className="watch-sidebar-col">
+          {/* DANH SÁCH TẬP (Sidebar ở chế độ thường, trải rộng toàn trang ở chế độ Rạp phim) */}
+          <div className="watch-episodes-area">
+            {isEffectiveTheater ? (
+              <EpisodeSelector
+                pageType="watch"
+                layout="wide"
+                episodesList={episodesList}
+                selectedServer={selectedServer}
+                onSelectServer={setSelectedServer}
+                serverData={serverData}
+                handleWatchMovie={handleWatchMovie}
+                currentEpSlug={ep}
+              />
+            ) : (
               <div className="watch-sidebar-anchor">
-                <div className="watch-sidebar-stack">
-                  {/* Thanh chuyển đổi nguồn phát (M3U8 / Embed dự phòng) */}
-                  {hasM3u8 && hasEmbed && (
+                <div className="watch-sidebar-panel">
+                  {hasBothSources && (
                     <div className="watch-player-mode-bar">
-                      <div className="watch-player-mode-actions">
-                        <span className="watch-player-mode-label">Nguồn</span>
-                        <div
-                          className="watch-player-mode-group"
-                          role="group"
-                          aria-label="Chọn nguồn phát"
-                        >
-                          <button
-                            type="button"
-                            className={`watch-server-btn ${
-                              playerMode === "m3u8" ? "active" : ""
-                            }`}
-                            aria-pressed={playerMode === "m3u8"}
-                            onClick={() => handleSelectPlayerMode("m3u8")}
-                          >
-                            M3U8 (Chính)
-                          </button>
-                          <button
-                            type="button"
-                            className={`watch-server-btn ${
-                              playerMode === "embed" ? "active" : ""
-                            }`}
-                            aria-pressed={playerMode === "embed"}
-                            onClick={() => handleSelectPlayerMode("embed")}
-                          >
-                            Embed (Dự phòng)
-                          </button>
-                        </div>
-                      </div>
+                      {sourceSwitcher}
 
                       {isAutoFallback && (
                         <span className="watch-player-fallback-note">
@@ -178,6 +211,7 @@ const WatchPage = () => {
                   >
                     <EpisodeSelector
                       pageType="watch"
+                      layout="sidebar"
                       episodesList={episodesList}
                       selectedServer={selectedServer}
                       onSelectServer={setSelectedServer}
@@ -188,8 +222,8 @@ const WatchPage = () => {
                   </aside>
                 </div>
               </div>
-            </Col>
-          </Row>
+            )}
+          </div>
         </div>
       </div>
     </>

@@ -62,9 +62,6 @@
   margin-bottom: var(--space-10);
   padding: var(--space-10) var(--space-6);
   text-align: center;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
 }
 
 .movie-detail-error-title {

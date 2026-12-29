@@ -1,6 +1,26 @@
 import "./EpisodeSelector.css";
-import { useState, useMemo, useEffect, memo } from "react";
+import { useState, useMemo, useEffect, useRef, memo } from "react";
+import { Check, ChevronDown } from "lucide-react";
 import { EPISODES_PER_CHUNK } from "../utils/playerConstants";
+
+/**
+ * Rút gọn nhãn khoảng tập: "Tập 01" & "Tập 100" -> "Tập 01 – 100"
+ */
+const formatChunkLabel = (startEp, endEp) => {
+  const startStr = String(startEp ?? "").trim();
+  const endStr = String(endEp ?? "").trim();
+
+  if (!startStr || !endStr || startStr === endStr) {
+    return startStr || endStr;
+  }
+
+  const tapPrefixRegex = /^tập\s+/i;
+  if (tapPrefixRegex.test(startStr) && tapPrefixRegex.test(endStr)) {
+    return `${startStr} – ${endStr.replace(tapPrefixRegex, "")}`;
+  }
+
+  return `${startStr} – ${endStr}`;
+};
 
 /**
  * 1. Nút tập phim nhỏ được bọc React.memo
@@ -10,7 +30,7 @@ const EpisodeItem = memo(function EpisodeItem({ ep, isSelected, onSelect }) {
   return (
     <button
       type="button"
-      className={`episode-item ${isSelected ? "active" : ""}`}
+      className={`episode-item ${isSelected ? "active" : ""}`.trim()}
       aria-current={isSelected ? "true" : undefined}
       onClick={() => onSelect?.(ep)}
     >
@@ -20,12 +40,115 @@ const EpisodeItem = memo(function EpisodeItem({ ep, isSelected, onSelect }) {
 });
 
 /**
- * 2. EpisodeSelector
+ * 2. Dropdown gọn gàng dùng chung cho Server (Vietsub / Lồng Tiếng) và Khoảng tập
+ */
+const OptionDropdown = memo(function OptionDropdown({
+  options,
+  selectedIndex,
+  onSelect,
+  triggerAriaLabel,
+  listAriaLabel,
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown, {
+      passive: true,
+    });
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const activeOption = options[selectedIndex] || options[0];
+  if (!activeOption) return null;
+
+  return (
+    <div className="episode-chunk-dropdown" ref={dropdownRef}>
+      <button
+        type="button"
+        className={`episode-chunk-trigger ${isOpen ? "is-open" : ""}`.trim()}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-label={triggerAriaLabel}
+        onClick={() => setIsOpen((prev) => !prev)}
+      >
+        <span className="episode-chunk-trigger-label">
+          {activeOption.label}
+        </span>
+        <ChevronDown
+          size={14}
+          className="episode-chunk-chevron"
+          aria-hidden="true"
+        />
+      </button>
+
+      {isOpen && (
+        <div
+          className="episode-chunk-menu"
+          role="listbox"
+          aria-label={listAriaLabel}
+        >
+          {options.map((option, idx) => {
+            const isActive = selectedIndex === idx;
+            return (
+              <button
+                key={idx}
+                type="button"
+                role="option"
+                aria-selected={isActive}
+                className={`episode-chunk-option ${isActive ? "active" : ""}`.trim()}
+                onClick={() => {
+                  onSelect?.(idx);
+                  setIsOpen(false);
+                }}
+              >
+                <span>{option.label}</span>
+                {isActive && (
+                  <Check
+                    size={14}
+                    className="episode-chunk-check"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+});
+
+/**
+ * 3. EpisodeSelector
  * Component hợp nhất quản lý:
- * - Danh sách Server tabs
- * - Phân trang nhóm tập (Chunking 100 tập/nhóm)
- * - Lưới tập phim với khả năng highlight tập đang xem
- * Dùng chung cho cả MovieDetailPage (pageType="detail") và WatchPage (pageType="watch").
+ * - Hàng tiêu đề đồng bộ (Tiêu đề + số tập | Dropdown Server + Dropdown khoảng tập)
+ * - Lưới tập phim tinh gọn với trạng thái active rõ ràng
+ * Dùng chung cho cả MovieDetailPage (layout="wide") và WatchPage (layout="sidebar" / "wide").
  */
 export const EpisodeSelector = ({
   episodesList = [],
@@ -36,9 +159,19 @@ export const EpisodeSelector = ({
   onSelectEpisode,
   currentEpSlug,
   pageType = "detail",
+  layout,
 }) => {
   const onEpisodeClick = handleWatchMovie || onSelectEpisode;
+  const resolvedLayout = layout || (pageType === "watch" ? "sidebar" : "wide");
   const [selectedChunkIndex, setSelectedChunkIndex] = useState(0);
+
+  const serverOptions = useMemo(
+    () =>
+      episodesList.map((server, idx) => ({
+        label: server.server_name || `Server ${idx + 1}`,
+      })),
+    [episodesList],
+  );
 
   // Xác định danh sách tập: ưu tiên prop serverData, fallback theo episodesList[selectedServer]
   const effectiveServerData = useMemo(() => {
@@ -58,7 +191,7 @@ export const EpisodeSelector = ({
       const endEp = chunk[chunk.length - 1]?.name || i + chunk.length;
 
       chunks.push({
-        label: `${startEp} - ${endEp}`,
+        label: formatChunkLabel(startEp, endEp),
         data: chunk,
       });
     }
@@ -72,7 +205,7 @@ export const EpisodeSelector = ({
     }
   }, [episodeChunks.length, selectedChunkIndex]);
 
-  // Đồng bộ tab phân đoạn với tập đang xem
+  // Đồng bộ khoảng tập với tập đang xem
   useEffect(() => {
     if (!currentEpSlug || !episodeChunks.length) return;
 
@@ -87,139 +220,89 @@ export const EpisodeSelector = ({
     }
   }, [currentEpSlug, episodeChunks]);
 
-  // Render phần nội dung tập phim (chunk tabs + grid tập)
-  const renderEpisodeContent = () => {
-    if (!effectiveServerData?.length) {
-      return <p className="episode-empty">Chưa có danh sách tập phim.</p>;
-    }
+  if (pageType === "detail" && (!episodesList || episodesList.length === 0)) {
+    return null;
+  }
 
-    const currentChunkEpisodes =
-      episodeChunks[selectedChunkIndex]?.data || [];
+  const totalEpisodes = effectiveServerData.length;
+  const currentChunkEpisodes = episodeChunks[selectedChunkIndex]?.data || [];
+  const hasMultipleChunks = episodeChunks.length > 1;
+  const hasMultipleServers = episodesList.length > 1;
 
-    return (
-      <div className={`episode-selector ${pageType}`}>
-        {/* Tab chọn khoảng tập */}
-        {episodeChunks.length > 1 && (
-          <div className="episode-chunk-list">
-            {episodeChunks.map((chunk, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className={`episode-chunk-btn ${
-                  selectedChunkIndex === idx ? "active" : ""
-                }`}
-                onClick={() => setSelectedChunkIndex(idx)}
-              >
-                {chunk.label}
-              </button>
-            ))}
-          </div>
+  const headerContent = (
+    <div className="episode-header">
+      <div className="episode-header-title-group">
+        <h2 className="episode-panel-title">Danh sách tập</h2>
+        {totalEpisodes > 0 && (
+          <span className="episode-count">{totalEpisodes} tập</span>
         )}
-
-        {/* Lưới danh sách các tập phim */}
-        <div className="episode-list">
-          {currentChunkEpisodes.map((ep, idx) => {
-            const isSelected =
-              Boolean(currentEpSlug) &&
-              (currentEpSlug === ep.slug || currentEpSlug === ep.name);
-
-            return (
-              <EpisodeItem
-                key={ep.slug || idx}
-                ep={ep}
-                isSelected={isSelected}
-                onSelect={onEpisodeClick}
-              />
-            );
-          })}
-        </div>
       </div>
-    );
-  };
 
-  // 1. GIAO DIỆN CHO MOVIE DETAIL PAGE
-  if (pageType === "detail") {
-    if (!episodesList || episodesList.length === 0) return null;
-
-    return (
-      <section className="episode-panel" aria-label="Danh sách tập phim">
-        <div className="episode-panel-header">
-          <h2 className="episode-panel-title">Danh sách tập</h2>
-
-          {episodesList.length > 1 && (
-            <div className="server-buttons" role="tablist" aria-label="Chọn server">
-              {episodesList.map((server, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedServer === idx}
-                  className={`server-btn ${selectedServer === idx ? "active" : ""}`}
-                  onClick={() => onSelectServer?.(idx)}
-                >
-                  {server.server_name || `Server ${idx + 1}`}
-                </button>
-              ))}
-            </div>
+      {(hasMultipleChunks || hasMultipleServers) && (
+        <div className="episode-header-controls">
+          {hasMultipleChunks && (
+            <OptionDropdown
+              options={episodeChunks}
+              selectedIndex={selectedChunkIndex}
+              onSelect={setSelectedChunkIndex}
+              triggerAriaLabel="Chọn khoảng tập phim"
+              listAriaLabel="Danh sách khoảng tập"
+            />
           )}
-        </div>
-
-        <div className="episode-panel-body">{renderEpisodeContent()}</div>
-      </section>
-    );
-  }
-
-  // 2. GIAO DIỆN CHO WATCH PAGE
-  if (pageType === "watch") {
-    return (
-      <>
-        <div className="watch-sidebar-header">
-          <h2 className="watch-sidebar-title">Danh sách tập</h2>
-
-          {episodesList.length > 1 && (
-            <div className="watch-server-list" role="tablist" aria-label="Chọn server">
-              {episodesList.map((server, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedServer === idx}
-                  className={`watch-server-btn ${
-                    selectedServer === idx ? "active" : ""
-                  }`}
-                  onClick={() => onSelectServer?.(idx)}
-                >
-                  {server.server_name || `Server ${idx + 1}`}
-                </button>
-              ))}
-            </div>
+          
+          {hasMultipleServers && (
+            <OptionDropdown
+              options={serverOptions}
+              selectedIndex={selectedServer}
+              onSelect={onSelectServer}
+              triggerAriaLabel="Chọn server"
+              listAriaLabel="Danh sách server"
+            />
           )}
-        </div>
-
-        <div className="watch-sidebar-body">{renderEpisodeContent()}</div>
-      </>
-    );
-  }
-
-  // 3. GIAO DIỆN DEFAULT / TÙY BIẾN
-  return (
-    <div className={`episode-selector ${pageType}`}>
-      {episodesList.length > 1 && (
-        <div className="server-buttons mb-3">
-          {episodesList.map((server, idx) => (
-            <button
-              key={idx}
-              type="button"
-              className={`server-btn ${selectedServer === idx ? "active" : ""}`}
-              onClick={() => onSelectServer?.(idx)}
-            >
-              {server.server_name || `Server ${idx + 1}`}
-            </button>
-          ))}
         </div>
       )}
-      {renderEpisodeContent()}
     </div>
+  );
+
+  const gridContent = !effectiveServerData?.length ? (
+    <p className="episode-empty">Chưa có danh sách tập phim.</p>
+  ) : (
+    <div className={`episode-selector episode-selector--${resolvedLayout}`}>
+      <div className="episode-list">
+        {currentChunkEpisodes.map((ep, idx) => {
+          const isSelected =
+            Boolean(currentEpSlug) &&
+            (currentEpSlug === ep.slug || currentEpSlug === ep.name);
+
+          return (
+            <EpisodeItem
+              key={ep.slug || idx}
+              ep={ep}
+              isSelected={isSelected}
+              onSelect={onEpisodeClick}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  // Chế độ sidebar trong WatchPage mặc định (nằm bên trong surface của .watch-sidebar-panel)
+  if (resolvedLayout === "sidebar") {
+    return (
+      <div className="episode-sidebar-inner">
+        {headerContent}
+        <div className="episode-sidebar-body">{gridContent}</div>
+      </div>
+    );
+  }
+
+  // Chế độ wide cho MovieDetailPage và WatchPage (Chế độ Rạp phim)
+  return (
+    <section className="episode-panel" aria-label="Danh sách tập phim">
+      {headerContent}
+      <div className="episode-panel-body">{gridContent}</div>
+    </section>
   );
 };
 
