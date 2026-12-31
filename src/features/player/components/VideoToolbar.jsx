@@ -76,9 +76,10 @@ export const VideoToolbar = memo(function VideoToolbar({
         {/* Lùi 10s */}
         <Button
           variant="link"
-          className="video-control-btn"
+          className="video-control-btn video-seek-back-btn"
           onClick={() => handleSeek(-SEEK_STEP_SMALL)}
           title={`Lùi ${SEEK_STEP_SMALL} giây`}
+          aria-label={`Lùi ${SEEK_STEP_SMALL} giây`}
         >
           <IterationCcw style={{ transform: "rotate(180deg)" }} />
         </Button>
@@ -86,9 +87,10 @@ export const VideoToolbar = memo(function VideoToolbar({
         {/* Tiến 10s */}
         <Button
           variant="link"
-          className="video-control-btn"
+          className="video-control-btn video-seek-forward-btn"
           onClick={() => handleSeek(SEEK_STEP_SMALL)}
           title={`Tua ${SEEK_STEP_SMALL} giây`}
+          aria-label={`Tua ${SEEK_STEP_SMALL} giây`}
         >
           <IterationCw style={{ transform: "rotate(180deg)" }} />
         </Button>
@@ -129,13 +131,14 @@ export const VideoToolbar = memo(function VideoToolbar({
           <span>Skip 30s</span>
         </Button>
 
-        {/* Chuyển tập tiếp theo (Ẩn khi màn hình < 460px) */}
+        {/* Chuyển tập tiếp theo */}
         <Button
           variant="link"
           onClick={onNextEpisode}
           disabled={isLast}
-          className="settings-dropdown-toggle hide-btn-460"
+          className="settings-dropdown-toggle hide-btn-576 video-next-ep-btn"
           title="Tập tiếp theo"
+          aria-label="Tập tiếp theo"
         >
           <SkipForward />
         </Button>
@@ -154,7 +157,7 @@ export const VideoToolbar = memo(function VideoToolbar({
         {/* Picture-in-Picture */}
         <Button
           variant="link"
-          className="video-control-btn hide-btn-460"
+          className="video-control-btn hide-btn-576"
           onClick={togglePiP}
           title={
             isPiP ? "Thoát Picture-in-Picture" : "Picture-in-Picture (PiP)"
@@ -167,7 +170,7 @@ export const VideoToolbar = memo(function VideoToolbar({
         {typeof onToggleTheater === "function" && (
           <Button
             variant="link"
-            className="video-control-btn hide-btn-460"
+            className="video-control-btn hide-btn-576"
             onClick={onToggleTheater}
             aria-pressed={isTheaterMode}
             aria-label={
@@ -185,11 +188,14 @@ export const VideoToolbar = memo(function VideoToolbar({
         {/* Toàn màn hình */}
         <Button
           variant="link"
-          className="video-control-btn"
+          className="video-control-btn video-fullscreen-btn"
           onClick={toggleFullscreen}
           title={`(F) ${
             isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"
           }`}
+          aria-label={
+            isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"
+          }
         >
           {isFullscreen ? <Minimize /> : <Maximize />}
         </Button>

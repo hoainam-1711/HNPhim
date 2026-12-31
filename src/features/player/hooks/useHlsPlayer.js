@@ -405,9 +405,22 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
   }, []);
 
   // 6. HANDLERS
+  const scheduleControlsHide = useCallback(() => {
+    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+    controlsTimeoutRef.current = setTimeout(() => {
+      if (isPlaying) setShowControls(false);
+    }, CONTROLS_HIDE_TIMEOUT);
+  }, [isPlaying]);
+
   const handleVideoClick = useCallback(() => {
     setShowControls(true);
-  }, []);
+    scheduleControlsHide();
+  }, [scheduleControlsHide]);
+
+  const dismissControls = useCallback(() => {
+    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+    if (isPlaying) setShowControls(false);
+  }, [isPlaying]);
 
   const handleSeek = useCallback((seconds) => {
     if (videoRef.current) videoRef.current.currentTime += seconds;
@@ -441,11 +454,8 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
 
   const handleMouseMove = useCallback(() => {
     setShowControls(true);
-    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-    controlsTimeoutRef.current = setTimeout(() => {
-      if (isPlaying) setShowControls(false);
-    }, CONTROLS_HIDE_TIMEOUT);
-  }, [isPlaying]);
+    scheduleControlsHide();
+  }, [scheduleControlsHide]);
 
   const handleLoadedMetadata = useCallback(() => {
     if (videoRef.current && Number.isFinite(videoRef.current.duration)) {
@@ -552,6 +562,7 @@ export const useHlsPlayer = (m3u8Url, { onFatalError } = {}) => {
     isPiP,
     isAutoSkip,
     handleVideoClick,
+    dismissControls,
     togglePlay,
     handlePlayEvent,
     handlePlayingEvent,

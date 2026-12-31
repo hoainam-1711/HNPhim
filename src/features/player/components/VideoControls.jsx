@@ -11,6 +11,7 @@ import VideoToolbar from "./VideoToolbar";
 const VideoControls = memo(function VideoControls({
   // Trạng thái hiển thị controls
   showControls,
+  dismissControls,
 
   // Thời gian và tiến trình phát
   currentTime,
@@ -51,11 +52,18 @@ const VideoControls = memo(function VideoControls({
   isTheaterMode = false,
   onToggleTheater,
 }) {
+  const handleOverlayClick = (event) => {
+    if (event.target === event.currentTarget && isPlaying) {
+      dismissControls?.();
+    }
+  };
+
   return (
     <div
       className={`video-controls ${
         showControls ? "video-controls-visible" : "video-controls-hidden"
       }`}
+      onClick={handleOverlayClick}
     >
       {/* 1. THANH TIẾN TRÌNH & THỜI GIAN PHÁT (Chỉ phần này re-render khi currentTime thay đổi) */}
       <VideoTimeline
