@@ -106,8 +106,8 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--accent-border);
   background-color: var(--bg-glass);
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.74rem;
